@@ -13,3 +13,21 @@ test('translation keys match in both languages and retired copy is absent', () =
     assert.doesNotMatch(readFileSync(new URL('../index.html', import.meta.url), 'utf8'), new RegExp(key));
   }
 });
+
+test('player copy uses the agreed swish, bank, achievement and hoop terms', () => {
+  const { tr, en } = translations();
+  for (const [key, value] of Object.entries(tr)) {
+    if (!key.endsWith('Name')) assert.doesNotMatch(value, /perfect|bounce|hoop|başarım|bank shot/i, key);
+  }
+  for (const [key, value] of Object.entries(en)) {
+    if (!key.endsWith('Name')) assert.doesNotMatch(value, /perfect|bounce baskets|^bounce$|^bounce in|lifetime bounce|deliksiz/i, key);
+  }
+  assert.equal(tr.achievementUnlocked, 'Başarı açıldı');
+  assert.equal(tr.achievementGroupPerfect, 'Deliksiz Serisi');
+  assert.equal(en.perfect, 'Swish');
+  assert.equal(en.bounce, 'Bank!');
+  assert.equal(tr.retryText, 'Son potaya dön ve oynamaya devam et.');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(html, /Başarım|Son hoop/);
+  assert.match(html, /data-i18n="bounceBaskets">Duvar Basketleri</);
+});

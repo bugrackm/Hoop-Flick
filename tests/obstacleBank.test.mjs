@@ -65,7 +65,7 @@ test('wall banks double the swish gain once, with the high-arc point added after
       g.evaluate(`for (let i = 0; i < ${walls}; i++) registerWallTouch(true);`);
       const result = basket(g, { perfect, streak: 2, highArc: true });
       assert.equal(result.gain, (perfect ? 4 : 1) * (walls ? 2 : 1) + 1);
-      assert.equal(result.text.includes('Bounce'), walls > 0);
+      assert.equal(result.text.includes('Bank!'), walls > 0);
     }
   }
 });
@@ -114,7 +114,7 @@ test('a flight touching both wall and obstacle shows only the wall bank label', 
   const g = setup();
   bounce(g);
   g.evaluate('registerWallTouch(true);');
-  assert.equal(basket(g).text, 'Bounce · +2');
+  assert.equal(basket(g).text, 'Bank! · +2');
 });
 
 test('no contact, an inactive obstacle and a non-solid blinker give no bonus', () => {
@@ -143,7 +143,7 @@ test('wall and obstacle contacts share one multiplier, including swishes and hig
     const result = basket(g, { perfect: true, streak: 2, highArc: true });
     assert.equal(result.gain, 9);
     assert.equal((result.text.match(/Ricochet!/g) || []).length, walls ? 0 : 1);
-    assert.equal(result.text.includes('Bounce'), walls > 0);
+    assert.equal(result.text.includes('Bank!'), walls > 0);
   }
 });
 
