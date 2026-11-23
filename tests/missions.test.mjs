@@ -292,9 +292,9 @@ test('each unfinished mission gets a swap control until the daily reroll is used
   assert.equal(game.evaluate('missionList.children.flatMap(cardButtons).length'), 0);
 });
 
-test('a swap click after midnight rerolls the new day using its seed', () => {
+test('a swap click after midnight shows the new day without spending its reroll', () => {
   const expected = loadQuietGame();
-  expected.evaluate('missionState = generateDailyMissions(getLocalLoginDay()); rerollMission(0)');
+  expected.evaluate('missionState = generateDailyMissions(getLocalLoginDay())');
   const game = loadQuietGame();
   recordMissionDom(game);
   game.evaluate(`state = "missions"; missionState = generateDailyMissions(getLocalLoginDay()); renderMissions();
@@ -302,4 +302,6 @@ test('a swap click after midnight rerolls the new day using its seed', () => {
     missionState.rerollUsed = true;
     cardButtons(missionList.children[0])[0].listeners.click()`);
   assert.deepEqual(json(game, 'missionState'), json(expected, 'missionState'));
+  assert.equal(game.evaluate('missionState.rerollUsed'), false);
+  assert.equal(game.evaluate('missionList.children.flatMap(cardButtons).length'), 3, 'new day swaps are available');
 });

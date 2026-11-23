@@ -7393,7 +7393,11 @@
   }
 
   function rerollMission(index, randomFor) {
-    ensureDailyMissions();
+    if (ensureDailyMissions()) {
+      syncMissionUi();
+      requestSave(false);
+      return false;
+    }
     if (!Number.isInteger(index)) return false;
     const mission = missionState.missions[index];
     if (!canRerollMission(mission)) return false;
