@@ -24,11 +24,15 @@ test('player copy uses the agreed swish, bank, achievement and hoop terms', () =
   }
   assert.equal(tr.achievementUnlocked, 'Başarı açıldı');
   assert.equal(tr.achievementGroupPerfect, 'Deliksiz Serisi');
+  assert.equal(tr.achievementEyebrow, 'BAŞARILAR');
+  assert.equal(en.achievementEyebrow, 'ACHIEVEMENTS');
   assert.equal(en.perfect, 'Swish');
   assert.equal(en.bounce, 'Bank!');
-  assert.equal(tr.retryText, 'Son potaya dön ve oynamaya devam et.');
+  assert.equal(tr.retryText, 'Son potaya dön, devam et.');
+  assert.equal(en.retryText, 'Return to your last hoop and keep playing.');
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.doesNotMatch(html, /Başarım|Son hoop/);
+  assert.match(html, /data-i18n="retryText">Son potaya dön, devam et\.</);
   assert.match(html, /data-i18n="bounceBaskets">Duvar Basketleri</);
 });
 
