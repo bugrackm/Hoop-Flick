@@ -31,3 +31,73 @@ test('player copy uses the agreed swish, bank, achievement and hoop terms', () =
   assert.doesNotMatch(html, /Başarım|Son hoop/);
   assert.match(html, /data-i18n="bounceBaskets">Duvar Basketleri</);
 });
+
+const achievementNames = {
+  perfect_streak_5: ['Kıvılcım', 'Spark'],
+  perfect_streak_10: ['Alev Aldı', 'On Fire'],
+  perfect_streak_20: ['Harladı', 'Blazing'],
+  perfect_streak_30: ['Sönmeyen', 'Never Out'],
+  high_score_200: ['İki Yüz', 'Two Hundred'],
+  high_score_350: ['Üç Yüz Elli', 'Three Fifty'],
+  high_score_500: ['Beş Yüz', 'Five Hundred'],
+  high_score_700: ['Yedi Yüz', 'Seven Hundred'],
+  high_score_1000: ['Bin', 'The Thousand'],
+  run_bounce_5: ['Sek Sek', 'Hopscotch'],
+  run_bounce_10: ['Duvar Dansı', 'Wall Dance'],
+  run_bounce_20: ['Pinball Kralı', 'Wall Pinball'],
+  lifetime_bounce_20: ['Duvarla Tanış', 'Meet the Wall'],
+  lifetime_bounce_50: ['Duvar Dostu', 'Wall Buddy'],
+  lifetime_bounce_100: ['Duvar Fısıldayan', 'Wall Whisperer'],
+  daily_login_7: ['Saha Müdavimi', 'Court Regular'],
+  daily_login_14: ['Ritim Tutturdu', 'In Rhythm'],
+  daily_login_30: ['Potadan Kopamayan', 'Hoop Devotee'],
+  ball_collection_5: ['Top Çantası', 'Ball Bag'],
+  ball_collection_10: ['Top Bende', 'Ballin’'],
+  ball_collection_all: ['Tam Kadro', 'Full Rack'],
+  double_bounce_basket: ['Çifte Sek', 'Double Bank'],
+  theme_collection_all: ['Her Sahada', 'Every Court'],
+  first_shot_bounce: ['Duvardan Açılış', 'Opening Bank'],
+  last_second_timed_basket: ['Son Saniye', 'At the Buzzer']
+};
+
+test('every achievement keeps its id and has the agreed unique localized name', () => {
+  const game = loadGame();
+  const definitions = JSON.parse(game.evaluate('JSON.stringify(ACHIEVEMENTS)'));
+  const strings = translations();
+  assert.deepEqual(definitions.map(({ id }) => id), Object.keys(achievementNames));
+  for (const [index, language] of ['tr', 'en'].entries()) {
+    const names = definitions.map(({ id, nameKey }) => {
+      assert.equal(strings[language][nameKey], achievementNames[id][index], id);
+      return strings[language][nameKey];
+    });
+    assert.equal(new Set(names).size, definitions.length, language);
+  }
+});
+
+test('achievement descriptions preserve streak, wall and login conditions', () => {
+  const { tr, en } = translations();
+  for (const n of [5, 10, 20, 30]) {
+    assert.equal(tr[`achievementPerfect${n}Description`], `Üst üste ${n} deliksiz at.`);
+    assert.equal(en[`achievementPerfect${n}Description`], `Make ${n} swishes in a row.`);
+  }
+  for (const n of [20, 50, 100]) {
+    assert.equal(tr[`achievementLifetimeBounce${n}Description`], `Toplam ${n} duvar basketi at.`);
+    assert.equal(en[`achievementLifetimeBounce${n}Description`], `Bank ${n} shots in total.`);
+  }
+  for (const n of [7, 14, 30]) {
+    assert.equal(tr[`achievementDaily${n}Description`], `${n} gün art arda oyuna gir.`);
+    assert.equal(en[`achievementDaily${n}Description`], `Visit the game for ${n} consecutive days.`);
+  }
+  assert.equal(tr.achievementDoubleBounceDescription, 'Tek atışta duvardan iki kez sektirip basket at.');
+  assert.equal(en.achievementDoubleBounceDescription, 'Make a basket after two wall bounces in one shot.');
+});
+
+test('existing achievement unlocks and claims survive the display rename', () => {
+  const game = loadGame();
+  const ids = Object.keys(achievementNames);
+  const normalized = JSON.parse(game.evaluate(`JSON.stringify(normalizeAchievementState({
+    unlockedIds: ${JSON.stringify(ids)}, claimedIds: ${JSON.stringify(ids)}
+  }))`));
+  assert.deepEqual(normalized.unlockedIds, ids);
+  assert.deepEqual(normalized.claimedIds, ids);
+});
