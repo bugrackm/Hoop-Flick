@@ -272,6 +272,7 @@ test('eligible mission cards show localized accessible swap controls and clickin
       [game.evaluate('t("achievementClaim")')], [], [label], []
     ]);
     assert.equal(game.evaluate('cardButtons(missionList.children[2])[0].type'), 'button');
+    assert.equal(game.evaluate('cardButtons(missionList.children[2])[0].className'), 'secondaryButton missionSwapButton');
     assert.equal(game.evaluate('cardButtons(missionList.children[2])[0].attributes["aria-label"]'),
       `${label}: ${game.evaluate('describeMission(missionState.missions[2])')}`);
     const originalType = game.evaluate('missionState.missions[2].type');

@@ -1633,6 +1633,13 @@ body.dark-mode .themeOption[aria-selected="true"] {
   font-weight: 900;
 }
 
+.missionSwapButton {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
 .settingsList {
   display: grid;
   overflow: hidden;

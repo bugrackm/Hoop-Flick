@@ -7494,7 +7494,7 @@
     } else if (onSwap) {
       const swap = document.createElement("button");
       swap.type = "button";
-      swap.className = "achievementClaimButton missionSwapButton";
+      swap.className = "secondaryButton missionSwapButton";
       swap.textContent = t("missionSwap");
       swap.setAttribute("aria-label", t("missionSwapLabel").replace("{mission}", title));
       swap.addEventListener("click", onSwap);
