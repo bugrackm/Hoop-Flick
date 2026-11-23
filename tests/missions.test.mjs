@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { loadGame } from './helpers/game-harness.mjs';
 
 function loadQuietGame() {
@@ -245,12 +246,21 @@ function recordMissionDom(game) {
       node.children = [];
       node.attributes = {};
       node.listeners = {};
-      node.append = (...children) => node.children.push(...children);
+      node.append = (...children) => {
+        children.forEach((child) => { child.parent = node; });
+        node.children.push(...children);
+      };
+      node.contains = (child) => child === node || node.children.some((entry) => entry.contains?.(child));
+      node.closest = () => node.className?.split(" ").includes("missionCard") ? node : node.parent?.closest();
+      node.querySelector = (selector) => cardButtons(node).find((button) => selector === "button" || selector.includes('"' + button.dataset.missionSwapAction + '"')) || null;
+      node.focus = () => { document.activeElement = node; };
       node.setAttribute = (key, value) => { node.attributes[key] = value; };
       node.addEventListener = (name, listener) => { node.listeners[name] = listener; };
       return node;
     };
     missionList.replaceChildren = (...cards) => { missionList.children = cards; };
+    missionBallList.contains = () => false;
+    missionList.contains = (node) => (missionList.children || []).some((card) => card.contains(node));
     globalThis.cardButtons = (node) => [
       ...(node.tag === "button" ? [node] : []),
       ...(node.children || []).flatMap(cardButtons)
@@ -258,7 +268,7 @@ function recordMissionDom(game) {
   })()`);
 }
 
-test('eligible mission cards show localized accessible swap controls and clicking spends the one free reroll', () => {
+test('eligible mission cards show localized accessible swap controls and confirming spends the one free reroll', () => {
   for (const [lang, label] of [['tr', 'Değiştir'], ['en', 'Swap']]) {
     const game = loadQuietGame();
     recordMissionDom(game);
@@ -276,6 +286,18 @@ test('eligible mission cards show localized accessible swap controls and clickin
     assert.equal(game.evaluate('cardButtons(missionList.children[2])[0].attributes["aria-label"]'),
       `${label}: ${game.evaluate('describeMission(missionState.missions[2])')}`);
     const originalType = game.evaluate('missionState.missions[2].type');
+    game.evaluate('cardButtons(missionList.children[2])[0].listeners.click()');
+    assert.equal(game.evaluate('missionState.missions[2].type'), originalType);
+    assert.equal(game.evaluate('missionState.rerollUsed'), false);
+    assert.deepEqual(json(game, 'cardButtons(missionList.children[2]).map((button) => button.textContent)'),
+      lang === 'tr' ? ['Evet', 'Vazgeç'] : ['Yes', 'Cancel']);
+    assert.equal(game.evaluate('missionList.children[2].children.at(-1).children.at(-1).children[0].textContent'), lang === 'tr' ? 'Emin misin?' : 'Sure?');
+    assert.equal(game.evaluate('document.activeElement === cardButtons(missionList.children[2])[0]'), true);
+    for (const button of json(game, 'cardButtons(missionList.children[2]).map((button) => ({ label: button.attributes["aria-label"], text: button.textContent }))')) {
+      assert.equal(button.label, `${button.text}: ${game.evaluate('describeMission(missionState.missions[2])')}`);
+    }
+    assert.match(game.evaluate('cardButtons(missionList.children[2])[0].className'), /secondaryButton/);
+    assert.deepEqual(json(game, 'saveRequests'), []);
     game.evaluate('cardButtons(missionList.children[2])[0].listeners.click()');
     assert.notEqual(game.evaluate('missionState.missions[2].type'), originalType);
     assert.equal(game.evaluate('missionState.rerollUsed'), true);
@@ -305,4 +327,89 @@ test('a swap click after midnight shows the new day without spending its reroll'
   assert.deepEqual(json(game, 'missionState'), json(expected, 'missionState'));
   assert.equal(game.evaluate('missionState.rerollUsed'), false);
   assert.equal(game.evaluate('missionList.children.flatMap(cardButtons).length'), 3, 'new day swaps are available');
+});
+
+function loadMissionUiGame() {
+  const game = loadQuietGame();
+  recordMissionDom(game);
+  game.evaluate(`state = "missions"; language = "en";
+    missionState = generateDailyMissions(getLocalLoginDay()); renderMissions()`);
+  return game;
+}
+
+const tap = (game, card, button = 0) => game.evaluate(`cardButtons(missionList.children[${card}])[${button}].listeners.click()`);
+const buttons = (game) => json(game, 'missionList.children.map((card) => cardButtons(card).map((button) => button.textContent))');
+
+test('cancel restores swap focus and leaves missions and the saved state untouched', () => {
+  const game = loadMissionUiGame();
+  const before = json(game, 'makeSaveObject()');
+  tap(game, 0);
+  assert.deepEqual(json(game, 'makeSaveObject()'), before);
+  tap(game, 0, 1);
+  assert.deepEqual(buttons(game), [['Swap'], ['Swap'], ['Swap'], []]);
+  assert.deepEqual(json(game, 'makeSaveObject()'), before);
+  assert.equal(game.evaluate('document.activeElement === cardButtons(missionList.children[0])[0]'), true);
+});
+
+test('confirmation moves to another card and survives routine rebuilds with focus', () => {
+  const game = loadMissionUiGame();
+  tap(game, 0);
+  tap(game, 1);
+  assert.deepEqual(buttons(game), [['Swap'], ['Yes', 'Cancel'], ['Swap'], []]);
+  game.evaluate('syncMissionUi()');
+  assert.deepEqual(buttons(game), [['Swap'], ['Yes', 'Cancel'], ['Swap'], []]);
+  assert.equal(game.evaluate('document.activeElement === cardButtons(missionList.children[1])[0]'), true);
+  game.evaluate('cardButtons(missionList.children[1])[1].focus(); syncMissionUi()');
+  assert.equal(game.evaluate('document.activeElement === cardButtons(missionList.children[1])[1]'), true);
+});
+
+test('confirmation clears on rollover and a stale Yes keeps the midnight guard', () => {
+  const game = loadMissionUiGame();
+  tap(game, 0);
+  game.evaluate(`globalThis.staleYes = cardButtons(missionList.children[0])[0].listeners.click;
+    missionState.day = getLocalLoginDay(new Date(Date.now() - 86400000)); staleYes()`);
+  assert.equal(game.evaluate('missionState.rerollUsed'), false);
+  assert.deepEqual(buttons(game), [['Swap'], ['Swap'], ['Swap'], []]);
+  tap(game, 0);
+  game.evaluate(`missionState.day = getLocalLoginDay(new Date(Date.now() - 86400000));
+    gameBooted = true; tickMissionClock()`);
+  assert.deepEqual(buttons(game), [['Swap'], ['Swap'], ['Swap'], []]);
+});
+
+test('closing the panel or changing tabs clears confirmation', () => {
+  const game = loadMissionUiGame();
+  tap(game, 0);
+  game.evaluate('setGameState("menu"); setGameState("missions"); renderMissions()');
+  assert.deepEqual(buttons(game), [['Swap'], ['Swap'], ['Swap'], []]);
+  tap(game, 0);
+  game.evaluate('selectMissionsTab("balls"); selectMissionsTab("daily"); renderMissions()');
+  assert.deepEqual(buttons(game), [['Swap'], ['Swap'], ['Swap'], []]);
+  assert.equal(game.evaluate('missionState.rerollUsed'), false);
+});
+
+test('completed or otherwise ineligible missions drop their confirmation', () => {
+  for (const change of ['missionState.missions[0].progress = missionState.missions[0].target', 'missionState.missions[0].claimed = true', 'missionState.rerollUsed = true']) {
+    const game = loadMissionUiGame();
+    tap(game, 0);
+    assert.ok(buttons(game).flat().includes('Yes'));
+    game.evaluate(`${change}; syncMissionUi()`);
+    assert.ok(!buttons(game).flat().includes('Yes'));
+  }
+});
+
+test('Escape cancels confirmation and restores focus before closing the panel', () => {
+  const game = loadMissionUiGame();
+  const source = readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+  const start = source.indexOf('  window.addEventListener("keydown",');
+  const end = source.indexOf('\n\n  bootGame();', start);
+  assert.ok(start >= 0 && end > start);
+  game.evaluate('gameBooted = true; globalThis.keyListener = null; window.addEventListener = (name, fn) => { if (name === "keydown") keyListener = fn; }');
+  game.evaluate(source.slice(start, end));
+  tap(game, 0);
+  game.evaluate('globalThis.prevented = false; keyListener({ key: "Escape", preventDefault: () => { prevented = true; } })');
+  assert.equal(game.evaluate('prevented'), true);
+  assert.equal(game.evaluate('state'), 'missions');
+  assert.deepEqual(buttons(game), [['Swap'], ['Swap'], ['Swap'], []]);
+  assert.equal(game.evaluate('missionState.rerollUsed'), false);
+  assert.equal(game.evaluate('document.activeElement === cardButtons(missionList.children[0])[0]'), true);
 });

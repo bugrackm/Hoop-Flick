@@ -1391,6 +1391,11 @@
       missionComplete: "Görev tamamlandı",
       missionSwap: "Değiştir",
       missionSwapLabel: "Değiştir: {mission}",
+      missionSwapPrompt: "Emin misin?",
+      missionSwapYes: "Evet",
+      missionSwapCancel: "Vazgeç",
+      missionSwapYesLabel: "Evet: {mission}",
+      missionSwapCancelLabel: "Vazgeç: {mission}",
       missionBonus: "Bonus: bugünün 3 görevini de topla",
       missionsReset: "Yeni görevler {time} sonra",
       hoursMinutes: "{h} sa {m} dk",
@@ -1605,6 +1610,11 @@
       missionComplete: "Mission complete",
       missionSwap: "Swap",
       missionSwapLabel: "Swap: {mission}",
+      missionSwapPrompt: "Sure?",
+      missionSwapYes: "Yes",
+      missionSwapCancel: "Cancel",
+      missionSwapYesLabel: "Yes: {mission}",
+      missionSwapCancelLabel: "Cancel: {mission}",
       missionBonus: "Bonus: claim all 3 of today's missions",
       missionsReset: "New missions in {time}",
       hoursMinutes: "{h} h {m} min",
@@ -1849,6 +1859,7 @@
   let achievementState = createDefaultAchievementState();
   let missionState = createEmptyMissionState();
   let missionsTab = "daily";
+  let missionSwapConfirmation = null;
   let activePlaySegmentStartedAt = null;
   let runShotCount = 0;
   let runBounceBaskets = 0;
@@ -2075,6 +2086,7 @@
       markNewBallsSeen();
     }
     closeShopDialog();
+    if (state === "missions") missionSwapConfirmation = null;
     state = nextState;
     resetPhysicsClock();
     startActivePlayClock();
@@ -7324,6 +7336,7 @@
     // A clock set back must not hand out a fresh set: keep the newer day's missions.
     const savedOrdinal = getLoginDayOrdinal(missionState.day);
     if (savedOrdinal !== null && savedOrdinal > getLoginDayOrdinal(today) && missionState.missions.length === MISSIONS_PER_DAY) return false;
+    missionSwapConfirmation = null;
     missionState = generateDailyMissions(today);
     return true;
   }
@@ -7366,6 +7379,38 @@
 
   function canRerollMission(mission) {
     return !missionState.rerollUsed && mission && !mission.claimed && !isMissionComplete(mission);
+  }
+
+  function openMissionSwap(index) {
+    if (ensureDailyMissions()) {
+      syncMissionUi();
+      requestSave(false);
+      return;
+    }
+    const mission = missionState.missions[index];
+    if (!canRerollMission(mission)) return;
+    missionSwapConfirmation = { index, mission, day: missionState.day };
+    renderMissions();
+    missionList.children[index]?.querySelector('[data-mission-swap-action="yes"]')?.focus({ preventScroll: true });
+  }
+
+  function cancelMissionSwap() {
+    if (!missionSwapConfirmation) return false;
+    const { index } = missionSwapConfirmation;
+    missionSwapConfirmation = null;
+    renderMissions();
+    const card = missionList.children[index];
+    if (card) {
+      card.tabIndex = -1;
+      (card.querySelector('[data-mission-swap-action="swap"]') || card).focus({ preventScroll: true });
+    }
+    return true;
+  }
+
+  function confirmMissionSwap(confirmation) {
+    if (missionSwapConfirmation !== confirmation) return;
+    missionSwapConfirmation = null;
+    if (!rerollMission(confirmation.index)) syncMissionUi();
   }
 
   function rerollMission(index, randomFor) {
@@ -7441,10 +7486,10 @@
     return reward;
   }
 
-  function createMissionCard({ icon, tierClass, title, value, target, reward, claimed, onClaim, onSwap }) {
+  function createMissionCard({ icon, tierClass, title, value, target, reward, claimed, onClaim, onSwap, swapConfirmation }) {
     const complete = value >= target;
     const card = document.createElement("article");
-    card.className = "missionCard " + tierClass + (complete ? " complete" : "") + (claimed ? " claimed" : "");
+    card.className = "missionCard " + tierClass + (complete ? " complete" : "") + (claimed ? " claimed" : "") + (swapConfirmation ? " swapConfirmOpen" : "");
     card.setAttribute("role", "listitem");
     const badge = document.createElement("span");
     badge.className = "missionIcon";
@@ -7465,19 +7510,39 @@
       claim.textContent = t("achievementClaim");
       claim.addEventListener("click", onClaim);
       side.append(claim);
-    } else if (onSwap) {
+    } else if (onSwap && !swapConfirmation) {
       const swap = document.createElement("button");
       swap.type = "button";
       swap.className = "secondaryButton missionSwapButton";
       swap.textContent = t("missionSwap");
+      swap.dataset.missionSwapAction = "swap";
       swap.setAttribute("aria-label", t("missionSwapLabel").replace("{mission}", title));
       swap.addEventListener("click", onSwap);
       side.append(swap);
-    } else {
+    } else if (!swapConfirmation) {
       const status = document.createElement("span");
       status.className = "achievementClaimed";
       status.textContent = claimed ? t("achievementClaimed") : "";
       side.append(status);
+    }
+    if (swapConfirmation) {
+      const row = document.createElement("div");
+      row.className = "missionSwapConfirm";
+      const prompt = document.createElement("span");
+      prompt.textContent = t("missionSwapPrompt");
+      row.append(prompt);
+      for (const action of ["yes", "cancel"]) {
+        const button = document.createElement("button");
+        const key = action === "yes" ? "missionSwapYes" : "missionSwapCancel";
+        button.type = "button";
+        button.className = action === "yes" ? "secondaryButton missionSwapButton" : "missionSwapButton missionSwapCancel";
+        button.dataset.missionSwapAction = action;
+        button.textContent = t(key);
+        button.setAttribute("aria-label", t(key + "Label").replace("{mission}", title));
+        button.addEventListener("click", action === "yes" ? () => confirmMissionSwap(swapConfirmation) : cancelMissionSwap);
+        row.append(button);
+      }
+      side.append(row);
     }
     card.append(badge, info, side);
     return card;
@@ -7488,6 +7553,9 @@
     if (ensureDailyMissions()) requestSave(false);
     if (missionsCoinBalanceValue) missionsCoinBalanceValue.textContent = String(normalizeCoins(coins));
     if (missionsResetText) missionsResetText.textContent = formatMissionReset();
+    if (missionSwapConfirmation && (missionSwapConfirmation.day !== missionState.day
+      || missionSwapConfirmation.mission !== missionState.missions[missionSwapConfirmation.index]
+      || !canRerollMission(missionSwapConfirmation.mission))) missionSwapConfirmation = null;
     const tierClasses = ["tier-easy", "tier-medium", "tier-hard"];
     const cards = missionState.missions.map((mission, index) => createMissionCard({
       icon: MISSION_TYPES[mission.type].icon,
@@ -7498,7 +7566,8 @@
       reward: mission.reward,
       claimed: mission.claimed,
       onClaim: () => claimMission(index),
-      onSwap: canRerollMission(mission) ? () => rerollMission(index) : null
+      onSwap: canRerollMission(mission) ? () => openMissionSwap(index) : null,
+      swapConfirmation: missionSwapConfirmation?.index === index ? missionSwapConfirmation : null
     }));
     const claimedCount = missionState.missions.filter((mission) => mission.claimed).length;
     cards.push(createMissionCard({
@@ -7514,6 +7583,7 @@
     // Keep keyboard focus on the same card / ball across the rebuild.
     const focused = document.activeElement;
     const focusedCard = focused && missionList.contains(focused) ? [...missionList.children].indexOf(focused.closest(".missionCard")) : -1;
+    const focusedSwapAction = focused?.dataset.missionSwapAction;
     const focusedSkin = focused && missionBallList && missionBallList.contains(focused) ? focused.dataset.skinId : null;
     missionList.replaceChildren(...cards);
     if (missionBallList) {
@@ -7522,7 +7592,8 @@
     if (focusedCard >= 0 && cards[focusedCard]) {
       const card = cards[focusedCard];
       card.tabIndex = -1;
-      (card.querySelector("button") || card).focus({ preventScroll: true });
+      const swapControl = focusedSwapAction ? card.querySelector(`[data-mission-swap-action="${focusedSwapAction}"]`) : null;
+      (swapControl || card.querySelector("button") || card).focus({ preventScroll: true });
     } else if (focusedSkin) {
       missionBallList.querySelector(`[data-skin-id="${focusedSkin}"]`)?.focus({ preventScroll: true });
     }
@@ -7542,7 +7613,8 @@
     ensureAudio();
     playGameSound("button");
     missionsTab = tab;
-    syncMissionTabs();
+    missionSwapConfirmation = null;
+    renderMissions();
   }
 
   function renderGameOverMissions() {
@@ -9271,6 +9343,10 @@
       if (shopDialog.open) {
         event.preventDefault();
         cancelShopDialog();
+        return;
+      }
+      if (state === "missions" && cancelMissionSwap()) {
+        event.preventDefault();
         return;
       }
       if (state === "playing") {
