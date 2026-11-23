@@ -81,6 +81,7 @@ node --test "tests/*.test.mjs"
 Hoop-Flick/
 ├── index.html        # Game interface, HUD and menus
 ├── style.css         # Responsive cel-style UI, light and dark mode
+├── shared.js         # Shared colour mixing helper and game constants
 ├── physics.js        # Fixed-step ball flight shared by shots, preview and spawning
 ├── ballArt.js        # Cel-shaded ball skins
 ├── hoopArt.js        # Cel-shaded hoops and animated nets
