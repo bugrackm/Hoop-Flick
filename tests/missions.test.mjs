@@ -235,3 +235,71 @@ test('missing and corrupt reroll flags normalize to unused without changing save
   }
   assert.equal(game.evaluate('normalizeMissionState(null).rerollUsed'), false);
 });
+
+function recordMissionDom(game) {
+  game.evaluate(`(() => {
+    const originalCreate = document.createElement;
+    document.createElement = (tag) => {
+      const node = originalCreate(tag);
+      node.tag = tag;
+      node.children = [];
+      node.attributes = {};
+      node.listeners = {};
+      node.append = (...children) => node.children.push(...children);
+      node.setAttribute = (key, value) => { node.attributes[key] = value; };
+      node.addEventListener = (name, listener) => { node.listeners[name] = listener; };
+      return node;
+    };
+    missionList.replaceChildren = (...cards) => { missionList.children = cards; };
+    globalThis.cardButtons = (node) => [
+      ...(node.tag === "button" ? [node] : []),
+      ...(node.children || []).flatMap(cardButtons)
+    ];
+  })()`);
+}
+
+test('eligible mission cards show localized accessible swap controls and clicking spends the one free reroll', () => {
+  for (const [lang, label] of [['tr', 'Değiştir'], ['en', 'Swap']]) {
+    const game = loadQuietGame();
+    recordMissionDom(game);
+    game.evaluate(`language = "${lang}"; state = "missions"; missionState = generateDailyMissions(getLocalLoginDay());
+      missionState.missions[0].progress = missionState.missions[0].target;
+      missionState.missions[1].progress = missionState.missions[1].target;
+      missionState.missions[1].claimed = true;
+      globalThis.saveRequests = []; requestSave = (immediate) => saveRequests.push(immediate);
+      renderMissions()`);
+    assert.deepEqual(json(game, 'missionList.children.map((card) => cardButtons(card).map((button) => button.textContent))'), [
+      [game.evaluate('t("achievementClaim")')], [], [label], []
+    ]);
+    assert.equal(game.evaluate('cardButtons(missionList.children[2])[0].type'), 'button');
+    assert.equal(game.evaluate('cardButtons(missionList.children[2])[0].attributes["aria-label"]'),
+      `${label}: ${game.evaluate('describeMission(missionState.missions[2])')}`);
+    const originalType = game.evaluate('missionState.missions[2].type');
+    game.evaluate('cardButtons(missionList.children[2])[0].listeners.click()');
+    assert.notEqual(game.evaluate('missionState.missions[2].type'), originalType);
+    assert.equal(game.evaluate('missionState.rerollUsed'), true);
+    assert.deepEqual(json(game, 'saveRequests'), [true]);
+    assert.deepEqual(json(game, 'missionList.children.flatMap(cardButtons).map((button) => button.textContent)'), [game.evaluate('t("achievementClaim")')]);
+  }
+});
+
+test('each unfinished mission gets a swap control until the daily reroll is used', () => {
+  const game = loadQuietGame();
+  recordMissionDom(game);
+  game.evaluate('missionState = generateDailyMissions(getLocalLoginDay()); language = "en"; renderMissions()');
+  assert.deepEqual(json(game, 'missionList.children.map((card) => cardButtons(card).length)'), [1, 1, 1, 0]);
+  game.evaluate('missionState.rerollUsed = true; renderMissions()');
+  assert.equal(game.evaluate('missionList.children.flatMap(cardButtons).length'), 0);
+});
+
+test('a swap click after midnight rerolls the new day using its seed', () => {
+  const expected = loadQuietGame();
+  expected.evaluate('missionState = generateDailyMissions(getLocalLoginDay()); rerollMission(0)');
+  const game = loadQuietGame();
+  recordMissionDom(game);
+  game.evaluate(`state = "missions"; missionState = generateDailyMissions(getLocalLoginDay()); renderMissions();
+    missionState.day = getLocalLoginDay(new Date(Date.now() - 86400000));
+    missionState.rerollUsed = true;
+    cardButtons(missionList.children[0])[0].listeners.click()`);
+  assert.deepEqual(json(game, 'missionState'), json(expected, 'missionState'));
+});

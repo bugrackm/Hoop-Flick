@@ -1387,6 +1387,8 @@
       dailyMissions: "Günlük",
       dailyMissionsTitle: "Günlük Görevler",
       missionComplete: "Görev tamamlandı",
+      missionSwap: "Değiştir",
+      missionSwapLabel: "Değiştir: {mission}",
       missionBonus: "Bonus: bugünün 3 görevini de topla",
       missionsReset: "Yeni görevler {time} sonra",
       hoursMinutes: "{h} sa {m} dk",
@@ -1602,6 +1604,8 @@
       dailyMissions: "Daily",
       dailyMissionsTitle: "Daily Missions",
       missionComplete: "Mission complete",
+      missionSwap: "Swap",
+      missionSwapLabel: "Swap: {mission}",
       missionBonus: "Bonus: claim all 3 of today's missions",
       missionsReset: "New missions in {time}",
       hoursMinutes: "{h} h {m} min",
@@ -7457,7 +7461,7 @@
     return reward;
   }
 
-  function createMissionCard({ icon, tierClass, title, value, target, reward, claimed, onClaim }) {
+  function createMissionCard({ icon, tierClass, title, value, target, reward, claimed, onClaim, onSwap }) {
     const complete = value >= target;
     const card = document.createElement("article");
     card.className = "missionCard " + tierClass + (complete ? " complete" : "") + (claimed ? " claimed" : "");
@@ -7481,6 +7485,14 @@
       claim.textContent = t("achievementClaim");
       claim.addEventListener("click", onClaim);
       side.append(claim);
+    } else if (onSwap) {
+      const swap = document.createElement("button");
+      swap.type = "button";
+      swap.className = "achievementClaimButton missionSwapButton";
+      swap.textContent = t("missionSwap");
+      swap.setAttribute("aria-label", t("missionSwapLabel").replace("{mission}", title));
+      swap.addEventListener("click", onSwap);
+      side.append(swap);
     } else {
       const status = document.createElement("span");
       status.className = "achievementClaimed";
@@ -7505,7 +7517,8 @@
       target: mission.target,
       reward: mission.reward,
       claimed: mission.claimed,
-      onClaim: () => claimMission(index)
+      onClaim: () => claimMission(index),
+      onSwap: canRerollMission(mission) ? () => rerollMission(index) : null
     }));
     const claimedCount = missionState.missions.filter((mission) => mission.claimed).length;
     cards.push(createMissionCard({
