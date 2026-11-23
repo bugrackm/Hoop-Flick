@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { sharedSource } from './helpers/game-harness.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,6 +11,7 @@ const source = fs.readFileSync(path.join(here, '..', 'obstacles.js'), 'utf8');
 
 function loadObstacles() {
   const sandbox = vm.createContext({});
+  vm.runInContext(sharedSource, sandbox);
   vm.runInContext(source, sandbox);
   return sandbox.HoopFlickObstacles;
 }

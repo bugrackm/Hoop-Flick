@@ -16,20 +16,7 @@
     return Math.max(min, Math.min(max, value));
   }
 
-  function parseHex(color) {
-    const match = /^#([0-9a-f]{6})$/i.exec(color || "");
-    if (!match) return null;
-    const value = parseInt(match[1], 16);
-    return { r: (value >> 16) & 255, g: (value >> 8) & 255, b: value & 255 };
-  }
-
-  function mixColor(color, target, amount) {
-    const a = parseHex(color);
-    const b = parseHex(target);
-    if (!a || !b) return color;
-    const t = clamp(amount, 0, 1);
-    return "#" + ["r", "g", "b"].map((key) => Math.round(a[key] + (b[key] - a[key]) * t).toString(16).padStart(2, "0")).join("");
-  }
+  const mixColor = global.HoopFlickShared.mixColor;
 
   // Net strands: from each hook two strands spiral down in opposite directions, so they cross
   // into diamonds. The net bulges a little below the rim, then tapers; a score ripple pinches it

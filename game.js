@@ -4450,10 +4450,7 @@
   }
 
   function mixHexColor(color, target, amount) {
-    const a = parseHexColor(color);
-    const b = parseHexColor(target);
-    if (!a || !b) return color;
-    return "#" + ["r", "g", "b"].map((key) => Math.round(a[key] + (b[key] - a[key]) * amount).toString(16).padStart(2, "0")).join("");
+    return globalThis.HoopFlickShared.mixColor(color, target, amount, false);
   }
 
   function getLuminance(rgb) {
@@ -4467,10 +4464,7 @@
   }
 
   function parseHexColor(color) {
-    const match = /^#([0-9a-f]{6})$/i.exec(color || "");
-    if (!match) return null;
-    const value = parseInt(match[1], 16);
-    return { r: (value >> 16) & 255, g: (value >> 8) & 255, b: value & 255 };
+    return globalThis.HoopFlickShared.parseHex(color);
   }
 
   // Soft radial glow per colour, rendered once and reused with drawImage.

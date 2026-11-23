@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { ballArtSource, loadGame } from './helpers/game-harness.mjs';
+import { sharedSource, ballArtSource, loadGame } from './helpers/game-harness.mjs';
 
 function loadBallArtWithRandomGuard() {
   const sandbox = vm.createContext({});
   vm.runInContext('Math.random = () => { throw new Error("Math.random used while drawing"); };', sandbox);
+  vm.runInContext(sharedSource, sandbox);
   vm.runInContext(ballArtSource, sandbox);
   return sandbox.HoopFlickBallArt;
 }

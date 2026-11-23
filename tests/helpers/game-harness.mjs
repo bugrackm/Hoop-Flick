@@ -3,6 +3,7 @@ import vm from 'node:vm';
 import { performance } from 'node:perf_hooks';
 
 export const gamePath = new URL('../../game.js', import.meta.url);
+export const sharedSource = readFileSync(new URL('../../shared.js', import.meta.url), 'utf8');
 export const physicsSource = readFileSync(new URL('../../physics.js', import.meta.url), 'utf8');
 export const ballArtSource = readFileSync(new URL('../../ballArt.js', import.meta.url), 'utf8');
 export const hoopArtSource = readFileSync(new URL('../../hoopArt.js', import.meta.url), 'utf8');
@@ -70,6 +71,7 @@ export function loadGame({ source = readFileSync(gamePath, 'utf8'), search = '',
     Math.random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
   })();`, sandbox);
   vm.runInContext(physicsSource, sandbox);
+  vm.runInContext(sharedSource, sandbox);
   vm.runInContext(ballArtSource, sandbox);
   vm.runInContext(hoopArtSource, sandbox);
   vm.runInContext(progressionSource, sandbox);
