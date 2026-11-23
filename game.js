@@ -975,6 +975,7 @@
     highArcs: Object.freeze({ mode: "sum", targets: [2, 4, 7], icon: "▲" })
   });
   const MISSION_TYPE_IDS = Object.freeze(Object.keys(MISSION_TYPES));
+  const MISSION_PLAIN_PLAY_FAMILY = Object.freeze(["baskets", "perfects", "perfectChain"]);
   const MISSION_REWARDS = Object.freeze([15, 25, 40]);
   const MISSION_BONUS_REWARD = 30;
   const MISSIONS_PER_DAY = 3;
@@ -7294,8 +7295,10 @@
     const pool = [...MISSION_TYPE_IDS];
     const missions = [];
     for (let tier = 0; tier < MISSIONS_PER_DAY && pool.length > 0; tier += 1) {
-      const index = Math.floor(randomFor() * pool.length);
-      const type = pool.splice(index, 1)[0];
+      const eligible = pool.filter((type) => !MISSION_PLAIN_PLAY_FAMILY.includes(type)
+        || missions.filter((mission) => MISSION_PLAIN_PLAY_FAMILY.includes(mission.type)).length < 2);
+      const type = eligible[Math.floor(randomFor() * eligible.length)];
+      pool.splice(pool.indexOf(type), 1);
       missions.push({ type, tier, target: getMissionTarget(type, tier), reward: MISSION_REWARDS[tier], progress: 0, claimed: false });
     }
     return { day: dayKey, missions, bonusClaimed: false };

@@ -26,6 +26,18 @@ test('a day always gets the same three different missions, easy to hard', () => 
   assert.ok(days.size > 5, 'different days give different sets');
 });
 
+test('daily generation caps the plain-play family at two across many dates', () => {
+  const game = loadQuietGame();
+  const family = ['baskets', 'perfects', 'perfectChain'];
+  for (let offset = 0; offset < 3660; offset += 1) {
+    const day = new Date(Date.UTC(2026, 0, 1 + offset)).toISOString().slice(0, 10);
+    const set = json(game, `generateDailyMissions("${day}")`);
+    assert.ok(set.missions.filter((mission) => family.includes(mission.type)).length <= 2, day);
+    assert.equal(new Set(set.missions.map((mission) => mission.type)).size, 3, day);
+    assert.deepEqual(set, json(game, `generateDailyMissions("${day}")`), day);
+  }
+});
+
 test('score missions scale with the best score and stay within bounds', () => {
   const game = loadQuietGame();
   game.evaluate('best = 0');
