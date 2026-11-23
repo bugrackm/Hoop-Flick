@@ -961,8 +961,9 @@
   const CHALLENGE_SKIN_ORDER = Object.freeze(Object.keys(BALL_CHALLENGES));
 
   // Daily missions: three per local day (easy, medium, hard), picked from this pool with a
-  // seed from the date, so a day's set is stable across reloads. "sum" metrics add up over the
-  // day, "max" metrics keep the best single run. Targets are [easy, medium, hard].
+  // seed from the date, so a day's set is stable across reloads. The plain-play family is capped
+  // at two missions, and each day allows one free reroll. "sum" metrics add up over the day,
+  // "max" metrics keep the best single run. Targets are [easy, medium, hard].
   const MISSION_TYPES = Object.freeze({
     baskets: Object.freeze({ mode: "sum", targets: [15, 30, 50], icon: "◎" }),
     perfects: Object.freeze({ mode: "sum", targets: [5, 10, 20], icon: "✦" }),
@@ -976,6 +977,7 @@
   });
   const MISSION_TYPE_IDS = Object.freeze(Object.keys(MISSION_TYPES));
   const MISSION_PLAIN_PLAY_FAMILY = Object.freeze(["baskets", "perfects", "perfectChain"]);
+  const MISSION_PLAIN_PLAY_FAMILY_LIMIT = 2;
   const MISSION_REWARDS = Object.freeze([15, 25, 40]);
   const MISSION_BONUS_REWARD = 30;
   const MISSIONS_PER_DAY = 3;
@@ -7300,7 +7302,7 @@
     const missions = [];
     for (let tier = 0; tier < MISSIONS_PER_DAY && pool.length > 0; tier += 1) {
       const eligible = pool.filter((type) => !MISSION_PLAIN_PLAY_FAMILY.includes(type)
-        || missions.filter((mission) => MISSION_PLAIN_PLAY_FAMILY.includes(mission.type)).length < 2);
+        || missions.filter((mission) => MISSION_PLAIN_PLAY_FAMILY.includes(mission.type)).length < MISSION_PLAIN_PLAY_FAMILY_LIMIT);
       const type = eligible[Math.floor(randomFor() * eligible.length)];
       pool.splice(pool.indexOf(type), 1);
       missions.push({ type, tier, target: getMissionTarget(type, tier), reward: MISSION_REWARDS[tier], progress: 0, claimed: false });
@@ -7404,7 +7406,7 @@
     const otherMissions = missionState.missions.filter((_, current) => current !== index);
     const plainPlayCount = otherMissions.filter((entry) => MISSION_PLAIN_PLAY_FAMILY.includes(entry.type)).length;
     const pool = MISSION_TYPE_IDS.filter((type) => !missionState.missions.some((entry) => entry.type === type)
-      && (!MISSION_PLAIN_PLAY_FAMILY.includes(type) || plainPlayCount < 2));
+      && (!MISSION_PLAIN_PLAY_FAMILY.includes(type) || plainPlayCount < MISSION_PLAIN_PLAY_FAMILY_LIMIT));
     if (pool.length === 0) return false;
     const seededRandom = randomFor || makeSeededRandom(hashString("hoop-flick|" + missionState.day + "|reroll"));
     const type = pool[Math.floor(seededRandom() * pool.length)];

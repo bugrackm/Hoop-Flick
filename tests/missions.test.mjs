@@ -32,7 +32,7 @@ test('daily generation caps the plain-play family at two across many dates', () 
   for (let offset = 0; offset < 3660; offset += 1) {
     const day = new Date(Date.UTC(2026, 0, 1 + offset)).toISOString().slice(0, 10);
     const set = json(game, `generateDailyMissions("${day}")`);
-    assert.ok(set.missions.filter((mission) => family.includes(mission.type)).length <= 2, day);
+    assert.ok(set.missions.filter((mission) => family.includes(mission.type)).length <= game.evaluate('MISSION_PLAIN_PLAY_FAMILY_LIMIT'), day);
     assert.equal(new Set(set.missions.map((mission) => mission.type)).size, 3, day);
     assert.deepEqual(set, json(game, `generateDailyMissions("${day}")`), day);
   }
@@ -177,7 +177,7 @@ test('a free seeded reroll preserves its tier, excludes every original type and 
       assert.equal(mission.progress, 0);
       assert.equal(mission.claimed, false);
       assert.equal(replaced.rerollUsed, true);
-      assert.ok(replaced.missions.filter((entry) => family.includes(entry.type)).length <= 2);
+      assert.ok(replaced.missions.filter((entry) => family.includes(entry.type)).length <= game.evaluate('MISSION_PLAIN_PLAY_FAMILY_LIMIT'));
       original.missions.forEach((entry, index) => {
         if (index !== tier) assert.deepEqual(replaced.missions[index], entry);
       });
