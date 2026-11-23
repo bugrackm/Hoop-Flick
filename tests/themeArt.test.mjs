@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { sharedSource } from './helpers/game-harness.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
@@ -8,6 +9,7 @@ const source = readFileSync(new URL('../themeArt.js', import.meta.url), 'utf8');
 function loadThemeArt() {
   const sandbox = vm.createContext({});
   vm.runInContext('Math.random = () => { throw new Error("Math.random used while drawing"); };', sandbox);
+  vm.runInContext(sharedSource, sandbox);
   vm.runInContext(source, sandbox);
   return sandbox.HoopFlickThemeArt;
 }

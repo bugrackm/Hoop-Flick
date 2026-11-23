@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { loadGame, progressionSource } from './helpers/game-harness.mjs';
+import { sharedSource, loadGame, progressionSource } from './helpers/game-harness.mjs';
 
 function loadProgression() {
   const sandbox = vm.createContext({});
+  vm.runInContext(sharedSource, sandbox);
   vm.runInContext(progressionSource, sandbox);
   return sandbox.HoopFlickProgression;
 }

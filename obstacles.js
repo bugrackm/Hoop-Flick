@@ -2,7 +2,7 @@
   "use strict";
 
   const TAU = Math.PI * 2;
-  const IMPACT_SPEED = 40;
+  const IMPACT_SPEED = global.HoopFlickShared.CONTACT_IMPACT_SPEED;
   const BUMPER_SPEED = 220;
   // At the game's gravity 1420, 300 world units/s gives a visible ~32-unit hop.
   const PAD_SPEED = 300;

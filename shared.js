@@ -1,6 +1,12 @@
 (function (global) {
   "use strict";
 
+  const WORLD_W = 420;
+  const WALL_INSET = 30;
+  const SHOT_CLOCK_SCORE = 100;
+  // Approach speed that separates a real contact impact from resting/sliding contact.
+  const CONTACT_IMPACT_SPEED = 40;
+
   function parseHex(color) {
     const match = /^#([0-9a-f]{6})$/i.exec(color || "");
     if (!match) return null;
@@ -18,5 +24,5 @@
     }).join("");
   }
 
-  global.HoopFlickShared = Object.freeze({ parseHex, mixColor });
+  global.HoopFlickShared = Object.freeze({ WORLD_W, WALL_INSET, SHOT_CLOCK_SCORE, CONTACT_IMPACT_SPEED, parseHex, mixColor });
 })(typeof globalThis !== "undefined" ? globalThis : this);

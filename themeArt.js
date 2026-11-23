@@ -3,8 +3,8 @@
 
   const TAU = Math.PI * 2;
   const THEME_IDS = Object.freeze(["gym", "sunset", "neon", "rooftop", "minimal"]);
-  const WALL_X = 30;
-  const WORLD_W = 420;
+  const WALL_X = global.HoopFlickShared.WALL_INSET;
+  const WORLD_W = global.HoopFlickShared.WORLD_W;
   const FAR_TILE_H = 760;
   const WALL_TILE_H = 360;
 

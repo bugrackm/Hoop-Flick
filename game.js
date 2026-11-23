@@ -118,7 +118,7 @@
   const ECONOMY_SAVE_VERSION = 4;
   const STATS_SAVE_VERSION = 5;
   const ACHIEVEMENT_SAVE_VERSION = 6;
-  const WORLD_W = 420;
+  const WORLD_W = globalThis.HoopFlickShared.WORLD_W;
   const WORLD_H = 746;
   const START_HOOP_BOTTOM_OFFSET = 183;
   const HOOP_WIDTH = 72;
@@ -137,7 +137,7 @@
   const MIN_SHOT_PULL = 12;
   const MAX_POWER_BOOST = 1.12;
 
-  const WALL_INSET = 30;
+  const WALL_INSET = globalThis.HoopFlickShared.WALL_INSET;
   const HOOP_WALL_CLEARANCE = 94;
   const MIN_HOOP_HORIZONTAL_GAP = 74;
   const MAX_HOOP_HORIZONTAL_GAP = 154;
@@ -151,7 +151,7 @@
   // Longer gaps (background tab, debugger) are stalls: skip them instead of catching up.
   const STALL_FRAME_DT = 0.25;
   // Approach speed that separates a real impact from gravity pressing a resting/sliding ball.
-  const SEGMENT_IMPACT_SPEED = 40;
+  const SEGMENT_IMPACT_SPEED = globalThis.HoopFlickShared.CONTACT_IMPACT_SPEED;
   // Feel tuning: sound, vibration, squash and shake only; never feeds back into physics.
   const IMPACT_FEEDBACK_MIN_SPEED = 60;
   const IMPACT_FEEDBACK_FULL_SPEED = 900;
@@ -224,7 +224,7 @@
   const FOG_MIN_REVEAL = 0.3;
   const BALL_SETTLE_DURATION = 0.24;
   const BALL_SETTLE_INPUT_DELAY = 0.1;
-  const TIMED_SHOT_START_SCORE = 100;
+  const TIMED_SHOT_START_SCORE = globalThis.HoopFlickShared.SHOT_CLOCK_SCORE;
   const TIMED_SHOT_MAX_SECONDS = 12;
   const TIMED_SHOT_MIN_SECONDS = 3;
   const TIMED_SHOT_SCORE_STEP = 40;

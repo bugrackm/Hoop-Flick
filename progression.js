@@ -12,8 +12,8 @@
   const SPOTLIGHT_WEIGHT = 2.6;
   // From here two features may share one hoop transition (hard transitions only).
   const COMBO_SCORE = 150;
-  // Timed shots begin here (game.js TIMED_SHOT_START_SCORE); no mechanic unlocks on top of it.
-  const SHOT_CLOCK_SCORE = 100;
+  // Timed shots begin here; no mechanic unlocks on top of it.
+  const SHOT_CLOCK_SCORE = global.HoopFlickShared.SHOT_CLOCK_SCORE;
 
   // intro: the mechanic's first appearance in a run is a gentle hoop on its own.
   // group: what a feature changes. Only one feature per group per hoop transition.
