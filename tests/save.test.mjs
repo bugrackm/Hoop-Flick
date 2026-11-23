@@ -198,3 +198,19 @@ test('the recovery notice stays on screen long enough to read and is not cut to 
   assert.equal(game.evaluate('getAchievementToastDuration("achievement", true)'), 1700);
   assert.ok(game.evaluate('getAchievementToastDuration("saveRecovery", true)') >= 4500, 'also during play');
 });
+
+test('old and corrupt mission reroll flags load as unused while future saves retain understood use', () => {
+  for (const [version, rerollUsed, expected] of [[6, undefined, false], [6, 'true', false], [7, true, true]]) {
+    const save = currentSave();
+    save.version = version;
+    const fixture = setup();
+    save.missions = JSON.parse(fixture.evaluate('JSON.stringify(generateDailyMissions(getLocalLoginDay()))'));
+    delete save.missions.rerollUsed;
+    if (rerollUsed !== undefined) save.missions.rerollUsed = rerollUsed;
+    const game = setup([[MAIN, JSON.stringify(save)]]);
+    boot(game);
+    assert.equal(game.evaluate('missionState.rerollUsed'), expected);
+    assert.equal(game.evaluate('SAVE_VERSION'), 6, 'additive field retains the save schema');
+    assert.equal(JSON.parse(game.storage.get(MAIN)).missions.rerollUsed, expected);
+  }
+});

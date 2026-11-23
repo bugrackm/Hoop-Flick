@@ -111,7 +111,7 @@ test('mission state survives a save round trip and bad data is reset', () => {
   const before = json(game, 'missionState');
   const restored = json(game, 'migrateSaveData(JSON.parse(JSON.stringify(makeSaveObject())), false).missions');
   assert.deepEqual(restored, before);
-  assert.deepEqual(json(game, 'normalizeMissionState({ day: "x", missions: [] })'), { day: '', missions: [], bonusClaimed: false });
+  assert.deepEqual(json(game, 'normalizeMissionState({ day: "x", missions: [] })'), { day: '', missions: [], bonusClaimed: false, rerollUsed: false });
   const forged = json(game, `normalizeMissionState({ day: "2026-11-04", bonusClaimed: true, missions: [
     { type: "baskets", target: 10, progress: 2, claimed: true },
     { type: "coins", target: 5, progress: 99 },
@@ -156,4 +156,82 @@ test('saved mission types must be real mission types', () => {
   assert.equal(hostile.missions.length, 0);
   game.evaluate('missionState = generateDailyMissions(getLocalLoginDay())');
   assert.equal(game.evaluate('recordMissionProgress(Object.create({ baskets: 5, coins: 5, perfects: 5, games: 5 }))'), false, 'inherited keys are ignored');
+});
+
+test('a free seeded reroll preserves its tier, excludes every original type and respects the family cap', () => {
+  const game = loadQuietGame();
+  game.evaluate('ensureDailyMissions = () => false; coins = 73; best = 200');
+  const family = ['baskets', 'perfects', 'perfectChain'];
+  for (let offset = 0; offset < 365; offset += 1) {
+    const day = new Date(Date.UTC(2026, 0, 1 + offset)).toISOString().slice(0, 10);
+    for (let tier = 0; tier < 3; tier += 1) {
+      game.evaluate(`missionState = generateDailyMissions("${day}"); missionState.missions[${tier}].progress = Math.min(1, missionState.missions[${tier}].target - 1)`);
+      const original = json(game, 'missionState');
+      assert.equal(game.evaluate(`rerollMission(${tier}, makeSeededRandom(${offset + 1}))`), true);
+      const replaced = json(game, 'missionState');
+      const mission = replaced.missions[tier];
+      assert.ok(!original.missions.some((entry) => entry.type === mission.type));
+      assert.equal(mission.tier, tier);
+      assert.equal(mission.target, game.evaluate(`getMissionTarget("${mission.type}", ${tier})`));
+      assert.equal(mission.reward, [15, 25, 40][tier]);
+      assert.equal(mission.progress, 0);
+      assert.equal(mission.claimed, false);
+      assert.equal(replaced.rerollUsed, true);
+      assert.ok(replaced.missions.filter((entry) => family.includes(entry.type)).length <= 2);
+      original.missions.forEach((entry, index) => {
+        if (index !== tier) assert.deepEqual(replaced.missions[index], entry);
+      });
+      game.evaluate(`missionState = ${JSON.stringify(original)}`);
+      assert.equal(game.evaluate(`rerollMission(${tier}, makeSeededRandom(${offset + 1}))`), true);
+      assert.deepEqual(json(game, 'missionState'), replaced, 'same seed, same replacement');
+      const after = json(game, 'missionState');
+      assert.equal(game.evaluate(`rerollMission(${(tier + 1) % 3}, makeSeededRandom(9))`), false);
+      assert.deepEqual(json(game, 'missionState'), after, 'only one reroll');
+      assert.equal(game.evaluate('coins'), 73, 'reroll is free');
+    }
+  }
+});
+
+test('claimed, complete and missing missions cannot use the free reroll', () => {
+  const game = loadQuietGame();
+  game.evaluate(`missionState = generateDailyMissions(getLocalLoginDay()); coins = 41;
+    missionState.missions[0].progress = missionState.missions[0].target;
+    missionState.missions[1].claimed = true`);
+  const before = json(game, 'missionState');
+  for (const index of [0, 1, -1, 3, 0.5]) {
+    assert.equal(game.evaluate(`rerollMission(${index}, () => { throw new Error("must not draw"); })`), false);
+    assert.deepEqual(json(game, 'missionState'), before);
+    assert.equal(game.evaluate('coins'), 41);
+  }
+  assert.equal(game.evaluate('rerollMission(2, makeSeededRandom(7))'), true, 'invalid attempts did not spend it');
+});
+
+test('the day-seeded default reroll repeats and its saved use resets only on a new day', () => {
+  const game = loadQuietGame();
+  game.evaluate('missionState = generateDailyMissions(getLocalLoginDay())');
+  const initial = json(game, 'missionState');
+  assert.equal(game.evaluate('rerollMission(0)'), true);
+  const used = json(game, 'missionState');
+  game.evaluate(`missionState = ${JSON.stringify(initial)}`);
+  assert.equal(game.evaluate('rerollMission(0)'), true);
+  assert.deepEqual(json(game, 'missionState'), used);
+  assert.deepEqual(json(game, 'migrateSaveData(JSON.parse(JSON.stringify(makeSaveObject())), false).missions'), used);
+  game.evaluate('missionState = generateDailyMissions("2026-11-04"); missionState.rerollUsed = true');
+  assert.equal(game.evaluate('ensureDailyMissions(new Date(2026, 10, 3))'), false);
+  assert.equal(game.evaluate('missionState.rerollUsed'), true, 'clock rollback keeps used flag');
+  assert.equal(game.evaluate('ensureDailyMissions(new Date(2026, 10, 5))'), true);
+  assert.equal(game.evaluate('missionState.rerollUsed'), false);
+});
+
+test('missing and corrupt reroll flags normalize to unused without changing saved missions', () => {
+  const game = loadQuietGame();
+  for (const flag of [undefined, null, 0, 1, 'true', [], {}, false, true]) {
+    const state = json(game, 'generateDailyMissions("2026-11-04")');
+    delete state.rerollUsed;
+    if (flag !== undefined) state.rerollUsed = flag;
+    const normalized = json(game, `normalizeMissionState(${JSON.stringify(state)})`);
+    assert.equal(normalized.rerollUsed, flag === true);
+    assert.deepEqual(normalized.missions, state.missions);
+  }
+  assert.equal(game.evaluate('normalizeMissionState(null).rerollUsed'), false);
 });

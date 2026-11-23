@@ -7253,7 +7253,7 @@
   // ---------- Daily missions ----------
 
   function createEmptyMissionState() {
-    return { day: "", missions: [], bonusClaimed: false };
+    return { day: "", missions: [], bonusClaimed: false, rerollUsed: false };
   }
 
   function hashString(text) {
@@ -7301,7 +7301,7 @@
       pool.splice(pool.indexOf(type), 1);
       missions.push({ type, tier, target: getMissionTarget(type, tier), reward: MISSION_REWARDS[tier], progress: 0, claimed: false });
     }
-    return { day: dayKey, missions, bonusClaimed: false };
+    return { day: dayKey, missions, bonusClaimed: false, rerollUsed: false };
   }
 
   function normalizeMissionState(value) {
@@ -7323,7 +7323,7 @@
       });
     }
     const allClaimed = missions.length === MISSIONS_PER_DAY && missions.every((mission) => mission.claimed);
-    return { day, missions, bonusClaimed: source.bonusClaimed === true && allClaimed };
+    return { day, missions, bonusClaimed: source.bonusClaimed === true && allClaimed, rerollUsed: source.rerollUsed === true };
   }
 
   function serializeMissionState() {
@@ -7332,7 +7332,8 @@
       missions: missionState.missions.map((mission) => ({
         type: mission.type, target: mission.target, progress: mission.progress, claimed: mission.claimed
       })),
-      bonusClaimed: missionState.bonusClaimed
+      bonusClaimed: missionState.bonusClaimed,
+      rerollUsed: missionState.rerollUsed === true
     };
   }
 
@@ -7381,6 +7382,32 @@
     }
     if (changed) syncMissionUi();
     return changed;
+  }
+
+  function canRerollMission(mission) {
+    return !missionState.rerollUsed && mission && !mission.claimed && !isMissionComplete(mission);
+  }
+
+  function rerollMission(index, randomFor) {
+    ensureDailyMissions();
+    if (!Number.isInteger(index)) return false;
+    const mission = missionState.missions[index];
+    if (!canRerollMission(mission)) return false;
+    const otherMissions = missionState.missions.filter((_, current) => current !== index);
+    const plainPlayCount = otherMissions.filter((entry) => MISSION_PLAIN_PLAY_FAMILY.includes(entry.type)).length;
+    const pool = MISSION_TYPE_IDS.filter((type) => !missionState.missions.some((entry) => entry.type === type)
+      && (!MISSION_PLAIN_PLAY_FAMILY.includes(type) || plainPlayCount < 2));
+    if (pool.length === 0) return false;
+    const seededRandom = randomFor || makeSeededRandom(hashString("hoop-flick|" + missionState.day + "|reroll"));
+    const type = pool[Math.floor(seededRandom() * pool.length)];
+    const tier = mission.tier;
+    missionState.missions[index] = {
+      type, tier, target: getMissionTarget(type, tier), reward: MISSION_REWARDS[tier], progress: 0, claimed: false
+    };
+    missionState.rerollUsed = true;
+    syncMissionUi();
+    requestSave(true);
+    return true;
   }
 
   function claimMission(index) {
