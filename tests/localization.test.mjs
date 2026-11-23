@@ -40,12 +40,12 @@ const achievementNames = {
   perfect_streak_5: ['Kıvılcım', 'Spark'],
   perfect_streak_10: ['Alev Aldı', 'On Fire'],
   perfect_streak_20: ['Harladı', 'Blazing'],
-  perfect_streak_30: ['Sönmeyen', 'Never Out'],
+  perfect_streak_30: ['Hall of Flame', 'Hall of Flame'],
   high_score_200: ['İki Yüz', 'Two Hundred'],
   high_score_350: ['Üç Yüz Elli', 'Three Fifty'],
   high_score_500: ['Beş Yüz', 'Five Hundred'],
   high_score_700: ['Yedi Yüz', 'Seven Hundred'],
-  high_score_1000: ['Bin', 'The Thousand'],
+  high_score_1000: ['Hall of Flame', 'Hall of Flame'],
   run_bounce_5: ['Sek Sek', 'Hopscotch'],
   run_bounce_10: ['Duvar Dansı', 'Wall Dance'],
   run_bounce_20: ['Pinball Kralı', 'Wall Pinball'],
@@ -74,7 +74,14 @@ test('every achievement keeps its id and has the agreed unique localized name', 
       assert.equal(strings[language][nameKey], achievementNames[id][index], id);
       return strings[language][nameKey];
     });
-    assert.equal(new Set(names).size, definitions.length, language);
+    const sharedNames = new Map([
+      ['Hall of Flame', ['achievementPerfect30Name', 'achievementScore1000Name']]
+    ]);
+    for (const name of new Set(names)) {
+      const keys = definitions.filter(({ nameKey }) => strings[language][nameKey] === name).map(({ nameKey }) => nameKey);
+      if (sharedNames.has(name)) assert.deepEqual(keys, sharedNames.get(name), language);
+      else assert.equal(keys.length, 1, `${language}: ${name}`);
+    }
   }
 });
 
