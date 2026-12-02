@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import promoCodes from "../promoCodes.js";
 import { parseArgs, rewriteFiles } from "../tools/promo-codes.mjs";
+import { loadGame } from "./helpers/game-harness.mjs";
 
 const promo_source = readFileSync(new URL("../promoCodes.js", import.meta.url), "utf8");
 const html_source = readFileSync(new URL("../index.html", import.meta.url), "utf8");
@@ -93,4 +94,147 @@ test("the generator rejects challenge balls, unknown IDs, invalid coins and miss
     assert.deepEqual(parseArgs(["--count", "1", "--ball", "neon"], game_source), {
         count: 1, reward: { coins: 0, ballSkins: ["neon"] }
     });
+});
+
+function setupRedemption(reward = { coins: 500 }, harness_options = {})
+{
+    let rewritten;
+    let hash;
+    let input;
+    let storage;
+    let game;
+
+    rewritten = rewriteFiles(promo_source, html_source, { count: 1, reward }, seededBytes(42));
+    hash = rewritten.promo.match(/"hash":"([a-f0-9]{64})"/)[1];
+    input = rewritten.printedCodes[0].toLowerCase();
+    storage = new Map();
+    game = loadGame({ promoSource: rewritten.promo, storage, now: 1800000000000, ...harness_options });
+    game.evaluate("gameBooted = true; persistenceReady = true; muted = true");
+    return ({ ...game, hash, input, storage });
+}
+
+function redeem(game, input = game.input)
+{
+    return (game.evaluate("redeemPromoCode(" + JSON.stringify(input) + ")"));
+}
+
+function applySavedPromoState(game)
+{
+    return (game.evaluate(`(() => {
+        const record = readLocalSaveRecord();
+        const migrated = migrateSaveData(record.save, true);
+        applyMigratedSave(migrated);
+        return migrated.needsMigration;
+    })()`));
+}
+
+test("browser hashing matches the generator and redemption persists once through a reload", async () =>
+{
+    let game;
+    let result;
+    let saved;
+    let reloaded;
+
+    game = setupRedemption();
+    assert.equal(await game.evaluate("HoopFlickPromoCodes.hashCode(HoopFlickPromoCodes.normalizeCode("
+        + JSON.stringify(game.input) + "))"), game.hash);
+    result = await redeem(game);
+    assert.equal(result.status, "ok");
+    assert.equal(result.reward.coins, 500);
+    assert.equal(game.evaluate("coins"), 500);
+    assert.equal(game.evaluate("JSON.stringify(makeSaveObject().redeemedPromoCodes)"), JSON.stringify([game.hash]));
+    await game.evaluate("drainSaveQueue()");
+    saved = JSON.parse(game.storage.get("hoop-flick-save-v4"));
+    assert.deepEqual(saved.redeemedPromoCodes, [game.hash]);
+    assert.equal((await redeem(game)).status, "used");
+    assert.equal(game.evaluate("coins"), 500);
+    reloaded = setupRedemption(undefined, { storage: game.storage });
+    applySavedPromoState(reloaded);
+    assert.equal((await redeem(reloaded)).status, "used");
+    assert.equal(reloaded.evaluate("coins"), 500);
+});
+
+test("redemption rejects unknown or malformed codes and handles unavailable hashing and boot", async () =>
+{
+    let game;
+    let unknown;
+    let no_crypto;
+    let broken_crypto;
+
+    game = setupRedemption();
+    unknown = promoCodes.generateCode(seededBytes(43));
+    assert.equal((await redeem(game, unknown)).status, "invalid");
+    assert.equal((await redeem(game, "short")).status, "invalid");
+    assert.equal(game.evaluate("coins"), 0);
+    no_crypto = setupRedemption(undefined, { crypto: {} });
+    assert.equal((await redeem(no_crypto)).status, "unavailable");
+    broken_crypto = setupRedemption(undefined, { crypto: { subtle: { digest: () => Promise.reject(new Error()) } } });
+    assert.equal((await redeem(broken_crypto)).status, "unavailable");
+    assert.equal(broken_crypto.evaluate("promoRedemptionInFlight"), false);
+    game.evaluate("gameBooted = false");
+    assert.equal((await redeem(game)).status, "unavailable");
+});
+
+test("concurrent redemption grants coins once and caps the balance", async () =>
+{
+    let game;
+    let first;
+    let second;
+    let result;
+
+    game = setupRedemption();
+    game.evaluate("coins = Number.MAX_SAFE_INTEGER - 1");
+    first = redeem(game);
+    second = redeem(game);
+    assert.equal((await second).status, "busy");
+    result = await first;
+    assert.equal(result.status, "ok");
+    assert.equal(result.reward.coins, 1);
+    assert.equal(game.evaluate("coins"), Number.MAX_SAFE_INTEGER);
+    assert.equal(game.evaluate("redeemedPromoCodes.length"), 1);
+});
+
+test("cosmetic rewards unlock collections and ignore unknown or already-owned IDs", async () =>
+{
+    let game;
+    let result;
+
+    game = setupRedemption({
+        coins: 0,
+        ballSkins: ["neon", "gold", "zebra", "sun", "classic", "unknown", "constructor"],
+        themes: ["neon", "sunset", "rooftop", "minimal", "unknown"]
+    });
+    result = await redeem(game);
+    assert.equal(result.status, "ok");
+    assert.deepEqual(Array.from(result.reward.ballSkins), ["neon", "gold", "zebra", "sun"]);
+    assert.deepEqual(Array.from(result.reward.themes), ["neon", "sunset", "rooftop", "minimal"]);
+    assert.equal(game.evaluate("ownedBallSkins.size"), 5);
+    assert.equal(game.evaluate("ownedThemes.size"), 5);
+    assert.equal(game.evaluate('achievementState.unlockedIds.includes("ball_collection_5")'), true);
+    assert.equal(game.evaluate('achievementState.unlockedIds.includes("theme_collection_all")'), true);
+});
+
+test("v6 saves accept a missing promo field and normalize hashes in insertion order", () =>
+{
+    let game;
+    let save;
+    let old_game;
+    let first;
+    let second;
+
+    game = setupRedemption();
+    save = JSON.parse(game.evaluate("JSON.stringify(makeSaveObject())"));
+    assert.equal(save.version, 6);
+    delete save.redeemedPromoCodes;
+    save.coins = 75;
+    old_game = loadGame({ storage: new Map([["hoop-flick-save-v4", JSON.stringify(save)]]) });
+    assert.equal(applySavedPromoState(old_game), false);
+    assert.equal(old_game.evaluate("coins"), 75);
+    assert.equal(old_game.evaluate("JSON.stringify(redeemedPromoCodes)"), "[]");
+    first = "f".repeat(64);
+    second = "a".repeat(64);
+    assert.equal(game.evaluate('JSON.stringify(normalizeRedeemedPromoCodes("broken"))'), "[]");
+    assert.equal(game.evaluate("JSON.stringify(normalizeRedeemedPromoCodes("
+        + JSON.stringify([first, "bad", second.toUpperCase(), first, second, 5]) + "))"),
+        JSON.stringify([first, second]));
 });

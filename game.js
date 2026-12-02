@@ -1952,6 +1952,8 @@
   let coins = 0;
   let ownedBallSkins = new Set(["classic"]);
   let ownedThemes = new Set(["gym"]);
+  let redeemedPromoCodes = [];
+  let promoRedemptionInFlight = false;
   const economyStatusTimers = { ball: null, theme: null };
   const ballEffects = {
     selectedPreset: BALL_SKINS[selectedBallSkinId]?.effectPreset || "classic"
@@ -7700,6 +7702,22 @@
     return Number.isSafeInteger(value) && value >= 0 ? value : 0;
   }
 
+  function normalizeRedeemedPromoCodes(value)
+  {
+    let hashes;
+    let hash;
+
+    if (!Array.isArray(value))
+      return ([]);
+    hashes = new Set();
+    for (hash of value)
+    {
+      if (typeof hash === "string" && /^[a-f0-9]{64}$/i.test(hash))
+        hashes.add(hash.toLowerCase());
+    }
+    return ([...hashes]);
+  }
+
   function normalizeOwnedIds(value, catalog, defaultId) {
     const owned = new Set([defaultId]);
     if (!Array.isArray(value)) return owned;
@@ -7767,6 +7785,7 @@
       stats: normalizedStats,
       achievements: normalizedAchievements,
       missions: normalizeMissionState(source?.missions),
+      redeemedPromoCodes: normalizeRedeemedPromoCodes(source?.redeemedPromoCodes),
       ownedBallSkins: balls,
       ownedThemes: themes,
       darkMode: typeof settings.darkMode === "boolean" ? settings.darkMode : false,
@@ -7784,6 +7803,7 @@
     stats = migrated.stats;
     achievementState = migrated.achievements;
     missionState = migrated.missions || createEmptyMissionState();
+    redeemedPromoCodes = migrated.redeemedPromoCodes;
     ownedBallSkins = migrated.ownedBallSkins;
     ownedThemes = migrated.ownedThemes;
     darkMode = migrated.darkMode;
@@ -7906,6 +7926,7 @@
       stats: normalizeStats(stats),
       achievements: normalizeAchievementState(achievementState),
       missions: serializeMissionState(),
+      redeemedPromoCodes: [...redeemedPromoCodes],
       ownedBallSkins: Object.keys(BALL_SKINS).filter((id) => ownedBallSkins.has(id)),
       ownedThemes: Object.keys(THEMES).filter((id) => ownedThemes.has(id)),
       settings
@@ -8162,6 +8183,94 @@
     ensureAudio();
     playGameSound("button");
     return true;
+  }
+
+  function grantPromoItems(ids, catalog, owned)
+  {
+    let granted;
+    let id;
+
+    granted = [];
+    for (id of ids || [])
+    {
+      if (Object.hasOwn(catalog, id) && !owned.has(id))
+      {
+        owned.add(id);
+        granted.push(id);
+      }
+    }
+    return (granted);
+  }
+
+  function grantPromoReward(reward, hash)
+  {
+    let old_coins;
+    let ball_skins;
+    let themes;
+    let metrics;
+
+    old_coins = normalizeCoins(coins);
+    coins = Math.min(Number.MAX_SAFE_INTEGER, old_coins + normalizeCoins(reward.coins));
+    ball_skins = grantPromoItems(reward.ballSkins, BALL_SKINS, ownedBallSkins);
+    themes = grantPromoItems(reward.themes, THEMES, ownedThemes);
+    redeemedPromoCodes.push(hash);
+    syncEconomyBalances();
+    metrics = [];
+    if (ball_skins.length)
+      metrics.push("ballCollection", "shopBallCollection");
+    if (themes.length)
+      metrics.push("themeCollection");
+    if (metrics.length)
+      evaluateAchievements({ metrics, persist: false });
+    requestSave(true);
+    ensureAudio();
+    playGameSound("button");
+    return ({ coins: coins - old_coins, ballSkins: ball_skins, themes });
+  }
+
+  async function redeemPromoCode(input)
+  {
+    let promo;
+    let code;
+    let hash;
+    let entry;
+
+    if (!gameBooted)
+      return ({ status: "unavailable", reward: null });
+    if (promoRedemptionInFlight)
+      return ({ status: "busy", reward: null });
+    promo = globalThis.HoopFlickPromoCodes;
+    if (!promo)
+      return ({ status: "unavailable", reward: null });
+    code = promo.normalizeCode(input);
+    if (!promo.isWellFormed(code))
+      return ({ status: "invalid", reward: null });
+    promoRedemptionInFlight = true;
+    try
+    {
+      try
+      {
+        hash = await promo.hashCode(code);
+      }
+      catch
+      {
+        return ({ status: "unavailable", reward: null });
+      }
+      if (!hash)
+        return ({ status: "unavailable", reward: null });
+      if (redeemedPromoCodes.includes(hash))
+        return ({ status: "used", reward: null });
+      for (entry of promo.codes)
+      {
+        if (entry.hash === hash)
+          return ({ status: "ok", reward: grantPromoReward(entry.reward, hash) });
+      }
+      return ({ status: "invalid", reward: null });
+    }
+    finally
+    {
+      promoRedemptionInFlight = false;
+    }
   }
 
   function claimAllAchievementRewards() {
