@@ -238,3 +238,72 @@ test("v6 saves accept a missing promo field and normalize hashes in insertion or
         + JSON.stringify([first, "bad", second.toUpperCase(), first, second, 5]) + "))"),
         JSON.stringify([first, second]));
 });
+
+function submitFromSettings(game, input)
+{
+    return (game.evaluate("promoCodeInput.value = " + JSON.stringify(input)
+        + "; submitPromoForm({ preventDefault: () => {} })"));
+}
+
+test("the settings form shows localized rewards and errors and clears after success", async () =>
+{
+    let game;
+    let pending;
+
+    game = setupRedemption({ coins: 500, ballSkins: ["gold"], themes: ["sunset"] });
+    game.evaluate('language = "tr"; openMenuPanel("settings"); togglePromoForm()');
+    await submitFromSettings(game, "short");
+    assert.equal(game.evaluate("promoCodeStatus.textContent"), "Kod geçersiz");
+    assert.equal(game.evaluate("promoCodeInput.value"), "short");
+    pending = submitFromSettings(game, game.input);
+    assert.equal(game.evaluate("promoCodeSubmit.disabled"), true);
+    await pending;
+    assert.equal(game.evaluate("promoCodeSubmit.disabled"), false);
+    assert.equal(game.evaluate("promoCodeInput.value"), "");
+    assert.equal(game.evaluate("promoCodeStatus.textContent"),
+        game.evaluate('`+500 coin · ${t(BALL_SKINS.gold.nameKey)} · ${t(THEMES.sunset.nameKey)}`'));
+    game.evaluate("toggleLanguage()");
+    assert.equal(game.evaluate('t("promoCode")'), "Promo Code");
+    assert.equal(game.evaluate("promoCodeForm.hidden"), true);
+    assert.equal(game.evaluate("promoCodeStatus.textContent"), "");
+    game.evaluate("togglePromoForm()");
+    await submitFromSettings(game, game.input);
+    assert.equal(game.evaluate("promoCodeStatus.textContent"), "This code was already used");
+});
+
+test("leaving and reopening pause settings clears the form during an in-flight redemption", async () =>
+{
+    let game;
+    let pending;
+
+    game = setupRedemption();
+    game.evaluate('userPaused = true; state = "paused"; openPauseSettings(); togglePromoForm()');
+    pending = submitFromSettings(game, game.input);
+    game.evaluate("closeSettings(); openPauseSettings(); togglePromoForm()");
+    assert.equal(game.evaluate("promoCodeSubmit.disabled"), true);
+    assert.equal(game.evaluate("promoCodeInput.value"), "");
+    await pending;
+    assert.equal(game.evaluate("promoCodeSubmit.disabled"), false);
+    assert.equal(game.evaluate("promoCodeStatus.textContent"), "");
+    assert.equal(game.evaluate("coins"), 500);
+});
+
+test("the settings form reports unavailable hashing and language changes clear pending status", async () =>
+{
+    let game;
+    let pending;
+
+    game = setupRedemption(undefined, { crypto: null });
+    game.evaluate('language = "en"; openMenuPanel("settings"); togglePromoForm()');
+    await submitFromSettings(game, game.input);
+    assert.equal(game.evaluate("promoCodeStatus.textContent"), "Codes are not available on this device");
+    pending = submitFromSettings(game, game.input);
+    game.evaluate("toggleLanguage()");
+    await pending;
+    assert.equal(game.evaluate("promoCodeForm.hidden"), true);
+    assert.equal(game.evaluate("promoCodeSubmit.disabled"), false);
+    assert.equal(game.evaluate("promoCodeStatus.textContent"), "");
+    game.evaluate("togglePromoForm()");
+    await submitFromSettings(game, game.input);
+    assert.equal(game.evaluate("promoCodeStatus.textContent"), "Bu cihazda kod kullanılamıyor");
+});

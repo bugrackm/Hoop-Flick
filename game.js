@@ -25,6 +25,11 @@
   const settingsHapticsButton = document.getElementById("settingsHapticsButton");
   const settingsDarkModeButton = document.getElementById("settingsDarkModeButton");
   const languageButton = document.getElementById("languageButton");
+  const promoCodeButton = document.getElementById("promoCodeButton");
+  const promoCodeForm = document.getElementById("promoCodeForm");
+  const promoCodeInput = document.getElementById("promoCodeInput");
+  const promoCodeSubmit = document.getElementById("promoCodeSubmit");
+  const promoCodeStatus = document.getElementById("promoCodeStatus");
   const settingsBackButton = document.getElementById("settingsBackButton");
   const profileBackButton = document.getElementById("profileBackButton");
   const achievementsBackButton = document.getElementById("achievementsBackButton");
@@ -1418,6 +1423,13 @@
       tip_lessonRetry: "Çembere değdi. Bir daha dene: değmeden sok!",
       tip_lessonDone: "Deliksiz! Hazırsın, iyi oyunlar.",
       highArc: "Yüksek",
+      promoCode: "Promo Kodu",
+      promoRedeem: "Kullan",
+      promoInvalid: "Kod geçersiz",
+      promoUsed: "Bu kod zaten kullanıldı",
+      promoUnavailable: "Bu cihazda kod kullanılamıyor",
+      promoSuccess: "Kod kullanıldı",
+      promoCoins: "+{n} coin",
       tutorialReplay: "Eğitimi Tekrarla",
       tutorialReady: "bir sonraki oyunda başlar",
       replay: "Başlat",
@@ -1637,6 +1649,13 @@
       tip_lessonRetry: "It touched the rim. Try again: miss the rim!",
       tip_lessonDone: "Swish! You're ready, have fun.",
       highArc: "High",
+      promoCode: "Promo Code",
+      promoRedeem: "Redeem",
+      promoInvalid: "Invalid code",
+      promoUsed: "This code was already used",
+      promoUnavailable: "Codes are not available on this device",
+      promoSuccess: "Code redeemed",
+      promoCoins: "+{n} coins",
       tutorialReplay: "Replay Tutorial",
       tutorialReady: "starts with your next game",
       replay: "Start",
@@ -1954,6 +1973,7 @@
   let ownedThemes = new Set(["gym"]);
   let redeemedPromoCodes = [];
   let promoRedemptionInFlight = false;
+  let promoFormGeneration = 0;
   const economyStatusTimers = { ball: null, theme: null };
   const ballEffects = {
     selectedPreset: BALL_SKINS[selectedBallSkinId]?.effectPreset || "classic"
@@ -2089,6 +2109,8 @@
     }
     closeShopDialog();
     if (state === "missions") missionSwapConfirmation = null;
+    if (state === "settings" || state === "pause-settings" || nextState === "settings" || nextState === "pause-settings")
+      resetPromoForm();
     state = nextState;
     resetPhysicsClock();
     startActivePlayClock();
@@ -8389,6 +8411,7 @@
   }
 
   function applyLanguage() {
+    resetPromoForm();
     document.documentElement.lang = language;
     for (const element of document.querySelectorAll("[data-i18n]")) {
       element.textContent = t(element.dataset.i18n);
@@ -8958,6 +8981,79 @@
     draw();
   }
 
+  function resetPromoForm()
+  {
+    promoFormGeneration += 1;
+    promoCodeForm.hidden = true;
+    promoCodeButton.setAttribute("aria-expanded", "false");
+    promoCodeInput.value = "";
+    promoCodeStatus.textContent = "";
+    promoCodeSubmit.disabled = promoRedemptionInFlight;
+  }
+
+  function togglePromoForm()
+  {
+    if (!promoCodeForm.hidden)
+    {
+      resetPromoForm();
+      return;
+    }
+    promoCodeForm.hidden = false;
+    promoCodeButton.setAttribute("aria-expanded", "true");
+    promoCodeInput.focus();
+  }
+
+  function formatPromoReward(reward)
+  {
+    let items;
+    let id;
+
+    items = [];
+    if (reward.coins)
+      items.push(t("promoCoins").replace("{n}", reward.coins));
+    for (id of reward.ballSkins)
+      items.push(t(BALL_SKINS[id].nameKey));
+    for (id of reward.themes)
+      items.push(t(THEMES[id].nameKey));
+    if (items.length)
+      return (items.join(" · "));
+    return (t("promoSuccess"));
+  }
+
+  async function submitPromoForm(event)
+  {
+    let generation;
+    let result;
+
+    event.preventDefault();
+    if (promoCodeForm.hidden || promoCodeSubmit.disabled)
+      return;
+    generation = promoFormGeneration;
+    promoCodeSubmit.disabled = true;
+    promoCodeStatus.textContent = "";
+    try
+    {
+      result = await redeemPromoCode(promoCodeInput.value);
+    }
+    finally
+    {
+      promoCodeSubmit.disabled = promoRedemptionInFlight;
+    }
+    if (generation !== promoFormGeneration)
+      return;
+    if (result.status === "ok")
+    {
+      promoCodeInput.value = "";
+      promoCodeStatus.textContent = formatPromoReward(result.reward);
+    }
+    else if (result.status === "invalid")
+      promoCodeStatus.textContent = t("promoInvalid");
+    else if (result.status === "used")
+      promoCodeStatus.textContent = t("promoUsed");
+    else if (result.status === "unavailable")
+      promoCodeStatus.textContent = t("promoUnavailable");
+  }
+
   function toggleLanguage() {
     if (!gameBooted) return;
     ensureAudio();
@@ -9407,6 +9503,8 @@
   settingsHapticsButton.addEventListener("click", toggleHaptics);
   settingsDarkModeButton.addEventListener("click", toggleDarkMode);
   languageButton.addEventListener("click", toggleLanguage);
+  promoCodeButton.addEventListener("click", togglePromoForm);
+  promoCodeForm.addEventListener("submit", submitPromoForm);
   if (replayTutorialButton) replayTutorialButton.addEventListener("click", replayTutorial);
   if (missionsButton) missionsButton.addEventListener("click", () => openMenuPanel("missions"));
   if (missionsBackButton) missionsBackButton.addEventListener("click", returnToMainMenu);
@@ -9446,6 +9544,8 @@
     playGameSound("retry");
   });
   window.addEventListener("keydown", (event) => {
+    if (event.target?.tagName === "INPUT")
+      return;
     if (!gameBooted) return;
     if (event.key === "Escape") {
       if (event.repeat) return;

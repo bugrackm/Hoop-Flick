@@ -1690,12 +1690,65 @@ body.dark-mode .themeOption[aria-selected="true"] {
   border-top: 2.5px solid var(--card-3);
 }
 
+.promoCodeForm + .settingRow {
+  border-top: 2.5px solid var(--card-3);
+}
+
 .settingRow[hidden] {
   display: none;
 }
 
 .settingRow:active {
   background: var(--card-2);
+}
+
+#promoCodeButton .icon {
+  transform: rotate(-90deg);
+}
+
+#promoCodeButton[aria-expanded="true"] .icon {
+  transform: rotate(90deg);
+}
+
+.promoCodeForm {
+  display: grid;
+  min-width: 0;
+  padding: 0 16px 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.promoCodeForm[hidden] {
+  display: none;
+}
+
+.promoCodeForm input {
+  width: 100%;
+  min-width: 0;
+  padding: 0 8px;
+  border: 2.5px solid var(--outline);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--card-2);
+  font: inherit;
+  font-size: 16px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.promoCodeForm .primaryButton {
+  width: auto;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+#promoCodeStatus {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .switch {
