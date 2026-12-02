@@ -6,9 +6,21 @@ import promoCodes from "../promoCodes.js";
 import { parseArgs, rewriteFiles } from "../tools/promo-codes.mjs";
 import { loadGame } from "./helpers/game-harness.mjs";
 
-const promo_source = readFileSync(new URL("../promoCodes.js", import.meta.url), "utf8");
+// Fixtures start from an empty registry so the real codes in promoCodes.js never change these tests.
+const promo_source = emptyRegistry(readFileSync(new URL("../promoCodes.js", import.meta.url), "utf8"));
 const html_source = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const game_source = readFileSync(new URL("../game.js", import.meta.url), "utf8");
+
+function emptyRegistry(source)
+{
+    let registry_pattern;
+    let result;
+
+    registry_pattern = /^(    const codes = Object\.freeze\(\[\n)[\s\S]*?(^    \]\);)/m;
+    result = source.replace(registry_pattern, "$1$2");
+    assert.notEqual(result.match(registry_pattern), null);
+    return (result);
+}
 
 function seededBytes(seed)
 {
