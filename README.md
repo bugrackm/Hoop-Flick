@@ -35,6 +35,7 @@ The first launch opens a short lesson: a ghost hand shows the pull, you score on
 - **Collectibles:** coins in the world, 14 shop balls, and 6 challenge balls you can only earn by completing their tasks.
 - **Five hand-drawn themes:** School Gym, Beach, Arcade, Skyline and Notebook. Each has its own walls, background and sound, in light and dark mode.
 - **Achievements and stats:** milestones with coin rewards, a profile with lifetime statistics, and local high scores.
+- **Promo codes:** enter a code in **Settings** for a one-time reward on your device.
 - **Feel:** cel-shaded art throughout, plus impact sounds, vibration on Android, squash and stretch, and hit-stop.
 - **Languages and devices:** Turkish and English; runs on phones, tablets and desktops.
 
@@ -86,8 +87,12 @@ Hoop-Flick/
 ├── ballArt.js        # Cel-shaded ball skins
 ├── hoopArt.js        # Cel-shaded hoops and animated nets
 ├── themeArt.js       # Theme backgrounds and side walls
+├── progression.js    # Difficulty ladder
+├── obstacles.js      # Obstacle shapes, motion and collision
+├── promoCodes.js     # Promo code format and hashed code list
 ├── game.js           # Gameplay, rendering, audio, progression, missions and tutorial
 ├── favicon.png       # Game icon
+├── tools/            # Promo code generator
 ├── tests/            # Node test suite
 └── docs/media/       # README images
 ```
