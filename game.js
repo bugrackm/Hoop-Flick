@@ -9133,10 +9133,18 @@
     );
   }
 
+  // A medal earned before a collection grew keeps a full bar.
+  function getAchievementDisplayProgress(achievement)
+  {
+    if (achievementState.unlockedIds.includes(achievement.id))
+      return (achievement.target);
+    return (Math.min(getAchievementProgress(achievement), achievement.target));
+  }
+
   function createAchievementCard(achievement) {
     const unlocked = achievementState.unlockedIds.includes(achievement.id);
     const claimed = achievementState.claimedIds.includes(achievement.id);
-    const progress = Math.min(getAchievementProgress(achievement), achievement.target);
+    const progress = getAchievementDisplayProgress(achievement);
     const card = document.createElement("article");
     card.className = `achievementCard ${achievement.tier} ${unlocked ? "unlocked" : "locked"}${claimed ? " claimed" : ""}`;
     card.setAttribute("role", "listitem");

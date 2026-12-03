@@ -396,3 +396,15 @@ test('Every Court stays locked one court short and unlocks with the last purchas
   assert.equal(game.evaluate('coins'), 0);
   assert.equal(game.evaluate('achievementState.unlockedIds.includes("theme_collection_all")'), true);
 });
+
+test('an already unlocked medal shows a full bar after its target grows', () =>
+{
+  let game;
+
+  game = loadQuietGame();
+  game.evaluate('ownedThemes = new Set(["gym", "sunset", "neon", "rooftop", "minimal"])');
+  game.evaluate('achievementState.unlockedIds = ["theme_collection_all"]');
+  assert.equal(game.evaluate('getAchievementDisplayProgress(ACHIEVEMENT_BY_ID.theme_collection_all)'), 11);
+  game.evaluate('achievementState.unlockedIds = []');
+  assert.equal(game.evaluate('getAchievementDisplayProgress(ACHIEVEMENT_BY_ID.theme_collection_all)'), 5);
+});
