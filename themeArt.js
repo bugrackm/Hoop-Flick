@@ -2,7 +2,7 @@
   "use strict";
 
   const TAU = Math.PI * 2;
-  const THEME_IDS = Object.freeze(["gym", "sunset", "neon", "rooftop", "minimal", "snowPass", "pipeReef", "spaceDock"]);
+  const THEME_IDS = Object.freeze(["gym", "sunset", "neon", "rooftop", "minimal", "snowPass", "pipeReef", "spaceDock", "cloudForest", "lavaFalls", "candyVale"]);
   const WALL_X = global.HoopFlickShared.WALL_INSET;
   const WORLD_W = global.HoopFlickShared.WORLD_W;
   const FAR_TILE_H = 760;
@@ -34,7 +34,8 @@
     })
   });
 
-  const PARALLAX = Object.freeze({ gym: 0.5, sunset: 0.25, neon: 0.35, rooftop: 0.4, minimal: 0.6, snowPass: 0.24, pipeReef: 0.29, spaceDock: 0.18 });
+  const PARALLAX = Object.freeze({ gym: 0.5, sunset: 0.25, neon: 0.35, rooftop: 0.4, minimal: 0.6, snowPass: 0.24, pipeReef: 0.29, spaceDock: 0.18,
+    cloudForest: 0.47, lavaFalls: 0.38, candyVale: 0.52 });
 
   function themeKey(themeId) {
     return Object.prototype.hasOwnProperty.call(PALETTES, themeId) ? themeId : "gym";
@@ -117,6 +118,11 @@
       fillRect(ctx, sky[1], x0, height * 0.72, x1 - x0, height * 0.28);
       fillRect(ctx, sky[2], x0, height * 0.91, x1 - x0, height * 0.09);
     }
+    else if (id === "lavaFalls")
+    {
+      fillRect(ctx, sky[1], x0, height * 0.61, x1 - x0, height * 0.39);
+      fillRect(ctx, sky[2], x0, height * 0.86, x1 - x0, height * 0.14);
+    }
     clipCourtSides(ctx, x0, x1, height);
     if (id === "snowPass")
     {
@@ -135,7 +141,38 @@
       polygon(ctx, sky[1], [x0, height * 0.11, 83, height * 0.14, 102, height * 0.22, x0, height * 0.19]);
       fillCircle(ctx, sky[2], 475, height * 0.78, 160);
     }
+    else if (id === "cloudForest")
+      paintCanopy(ctx, sky, height);
+    else if (id === "candyVale")
+    {
+      fillCircle(ctx, sky[1], 8, height + 12, 95);
+      fillCircle(ctx, sky[1], 412, height + 12, 95);
+      fillCircle(ctx, sky[2], 8, height + 52, 95);
+      fillCircle(ctx, sky[2], 412, height + 52, 95);
+    }
     paintCourtMotif(ctx, COURT_SCENES[id].motif, art, height);
+  }
+
+  function paintCanopy(ctx, sky, height)
+  {
+    let i;
+    let left;
+    let right;
+    let radius;
+
+    left = [12, 52, 92];
+    right = [328, 368, 408];
+    radius = [44, 38, 30];
+    for (i = 0; i < 3; i += 1)
+    {
+      fillCircle(ctx, sky[1], left[i], height * 0.09 - 12 * i, radius[i]);
+      fillCircle(ctx, sky[1], right[i], height * 0.09 - 12 * (2 - i), radius[2 - i]);
+    }
+    ctx.fillStyle = sky[2];
+    ctx.beginPath();
+    ctx.ellipse(0, height, 106, height * 0.19, 0, Math.PI, TAU);
+    ctx.ellipse(420, height, 107, height * 0.19, 0, Math.PI, TAU);
+    ctx.fill();
   }
 
   function paintSnowFar(ctx, art)
@@ -218,6 +255,169 @@
     }
   }
 
+  function leafEdge(ctx, length, t, sign, depth)
+  {
+    let half;
+
+    if (sign < 0)
+      half = 40 * Math.sin(Math.PI * Math.pow(t, 0.8));
+    else
+      half = 36 * Math.sin(Math.PI * t);
+    ctx.lineTo(t * length, sign * Math.max(2, half - depth));
+  }
+
+  function leafSide(ctx, length, sign, cuts)
+  {
+    let i;
+    let k;
+    let t;
+    let previous;
+    let steps;
+
+    steps = 16;
+    for (i = 1; i <= steps; i += 1)
+    {
+      t = sign < 0 ? i / steps : 1 - i / steps;
+      previous = sign < 0 ? (i - 1) / steps : 1 - (i - 1) / steps;
+      for (k = 0; k < cuts.length; k += 2)
+      {
+        if (cuts[k] > Math.min(t, previous) && cuts[k] <= Math.max(t, previous))
+        {
+          leafEdge(ctx, length, cuts[k] + 0.04 * sign, sign, 0);
+          leafEdge(ctx, length, cuts[k] - 0.02, sign, cuts[k + 1]);
+          leafEdge(ctx, length, cuts[k] - 0.04 * sign, sign, 0);
+        }
+      }
+      leafEdge(ctx, length, t, sign, 0);
+    }
+  }
+
+  function paintForestFar(ctx, art)
+  {
+    let length;
+
+    length = Math.hypot(309 - 390, 298 - 165);
+    ctx.save();
+    ctx.translate(390, 165);
+    ctx.rotate(Math.atan2(298 - 165, 309 - 390));
+    ctx.globalAlpha *= 0.72;
+    ctx.fillStyle = art.accent;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    leafSide(ctx, length, -1, [0.50, 12]);
+    leafSide(ctx, length, 1, [0.36, 14, 0.64, 16]);
+    ctx.closePath();
+    ctx.fill();
+    fillRect(ctx, art.wallLight, 0, -1.5, length - 12, 3);
+    ctx.restore();
+    ctx.fillStyle = art.sky[2];
+    ctx.beginPath();
+    ctx.ellipse(60, 552, 38, 15, 0, Math.PI, TAU);
+    ctx.fill();
+  }
+
+  function paintLavaFar(ctx, art)
+  {
+    polygon(ctx, art.wall, [30, 455, 30, 168, 41, 158, 53, 164, 59, 176, 65, 214, 71, 172,
+      82, 160, 96, 166, 109, 176, 109, 455]);
+    fillRect(ctx, art.accent, 55, 200, 20, 220);
+    polygon(ctx, art.accent, [55, 410, 75, 410, 92, 430, 50, 430]);
+    oval(ctx, art.accent, 72, 431, 34.5, 9.5);
+    fillRect(ctx, art.wallLight, 66, 204, 6, 174);
+    polygon(ctx, art.wall, [322, 570, 324, 548, 340, 544, 342, 570]);
+    polygon(ctx, art.wall, [345, 570, 347, 538, 363, 536, 365, 570]);
+    polygon(ctx, art.wall, [368, 570, 370, 553, 382, 551, 384, 570]);
+  }
+
+  function paintCandyFar(ctx, art)
+  {
+    let points;
+    let i;
+    let ax;
+    let ay;
+    let bx;
+    let by;
+
+    points = [306, 236, 327, 207, 369, 224, 389, 198];
+    ctx.save();
+    ctx.globalAlpha *= 0.47;
+    fillRect(ctx, art.wall, 319, 190, 59, 125);
+    ctx.restore();
+    for (i = 0; i < 6; i += 2)
+    {
+      ax = points[i];
+      ay = points[i + 1];
+      bx = points[i + 2];
+      by = points[i + 3];
+      polygon(ctx, art.accent, [ax, ay, bx, by, bx, by + 21, ax, ay + 21]);
+      if (i === 2)
+        polygon(ctx, art.wallLight, [ax, ay + 7.5, bx, by + 7.5, bx, by + 13.5, ax, ay + 13.5]);
+    }
+    polygon(ctx, art.wallShade, [319, 228, 335, 228, 327, 240]);
+    polygon(ctx, art.wallShade, [361, 245, 377, 245, 369, 257]);
+    ctx.fillStyle = art.sky[2];
+    ctx.beginPath();
+    ctx.arc(72, 535, 24, Math.PI, TAU);
+    ctx.lineTo(96, 548);
+    ctx.lineTo(48, 548);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function paintForestWall(ctx, art, face, d, height)
+  {
+    let y;
+
+    ctx.strokeStyle = art.accent;
+    ctx.lineWidth = 8;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    for (y = -180; y <= height + 180; y += 180)
+    {
+      ctx.moveTo(face + 26 * d, y);
+      ctx.lineTo(face + 4 * d, y + 90);
+      ctx.lineTo(face + 26 * d, y + 180);
+    }
+    ctx.stroke();
+  }
+
+  function paintLavaWall(ctx, art, left, width, face, d, height)
+  {
+    let y;
+    let inner_x;
+    let outer_x;
+
+    inner_x = Math.min(face, face + 14 * d);
+    if (d < 0)
+      outer_x = left;
+    else
+      outer_x = face + 14;
+    fillRect(ctx, art.wallShade, inner_x, 0, 14, height);
+    for (y = 0; y < height; y += 120)
+    {
+      fillRect(ctx, art.wallShade, outer_x, y, width - 14, 4);
+      fillRect(ctx, art.wallLight, inner_x, y + 18, 14, 4);
+    }
+  }
+
+  function paintCandyWall(ctx, art, left, width, height)
+  {
+    let y;
+
+    fillRect(ctx, art.wallShade, left, 0, width, height);
+    for (y = 0; y < height; y += 60)
+    {
+      ctx.fillStyle = art.wall;
+      ctx.beginPath();
+      ctx.roundRect(left, y + 2, width, 56, [8, 8, 0, 0]);
+      ctx.fill();
+      ctx.fillStyle = art.wallLight;
+      ctx.beginPath();
+      ctx.roundRect(left, y + 2, width, 7, [8, 8, 0, 0]);
+      ctx.fill();
+    }
+  }
+
   function paintCourtWall(ctx, id, art, side, x0, x1, height)
   {
     let bounds;
@@ -272,6 +472,12 @@
           fillRect(ctx, art.wallLight, Math.min(face + 6 * d, face + 18 * d), y + 28, 12, 7);
       }
     }
+    else if (id === "cloudForest")
+      paintForestWall(ctx, art, face, d, height);
+    else if (id === "lavaFalls")
+      paintLavaWall(ctx, art, left, width, face, d, height);
+    else if (id === "candyVale")
+      paintCandyWall(ctx, art, left, width, height);
     fillRect(ctx, art.ink, Math.min(face, face + 3 * d), 0, 3, height);
   }
 
@@ -532,6 +738,12 @@
         paintReefFar(ctx, getPalette(id, dark));
       else if (id === "spaceDock")
         paintDockFar(ctx, getPalette(id, dark));
+      else if (id === "cloudForest")
+        paintForestFar(ctx, getPalette(id, dark));
+      else if (id === "lavaFalls")
+        paintLavaFar(ctx, getPalette(id, dark));
+      else if (id === "candyVale")
+        paintCandyFar(ctx, getPalette(id, dark));
     }
     else if (id === "gym") paintGymFar(ctx, dark);
     else if (id === "sunset") paintSunsetFar(ctx, dark);

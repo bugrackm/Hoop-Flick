@@ -65,12 +65,13 @@ function callXBounds(call) {
 
 test('exports the exact theme constants, parallax values and frozen palettes', () => {
   const art = loadThemeArt();
-  assert.deepEqual(Array.from(art.THEME_IDS), ['gym', 'sunset', 'neon', 'rooftop', 'minimal', 'snowPass', 'pipeReef', 'spaceDock']);
+  assert.deepEqual(Array.from(art.THEME_IDS), ['gym', 'sunset', 'neon', 'rooftop', 'minimal', 'snowPass', 'pipeReef', 'spaceDock', 'cloudForest', 'lavaFalls', 'candyVale']);
   assert.equal(art.WALL_X, 30);
   assert.equal(art.WORLD_W, 420);
   assert.equal(art.FAR_TILE_H, 760);
   assert.equal(art.WALL_TILE_H, 360);
-  const expected = { gym: 0.5, sunset: 0.25, neon: 0.35, rooftop: 0.4, minimal: 0.6, snowPass: 0.24, pipeReef: 0.29, spaceDock: 0.18 };
+  const expected = { gym: 0.5, sunset: 0.25, neon: 0.35, rooftop: 0.4, minimal: 0.6, snowPass: 0.24, pipeReef: 0.29, spaceDock: 0.18,
+    cloudForest: 0.47, lavaFalls: 0.38, candyVale: 0.52 };
   for (const [id, value] of Object.entries(expected)) assert.equal(art.getParallax(id), value);
   assert.equal(art.getParallax('missing'), 0.5);
   assert.equal(art.getPalette('missing', false).accent, art.getPalette('gym', false).accent);

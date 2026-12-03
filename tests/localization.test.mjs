@@ -125,7 +125,10 @@ test('court shop order, translated labels and prices match the catalogue', () =>
   rows = [
     ['snowPass', 'Kar Geçidi', 'Snow Pass', 200],
     ['pipeReef', 'Mercan Koyu', 'Pipe Reef', 300],
-    ['spaceDock', 'Uzay Rıhtımı', 'Space Dock', 450]
+    ['spaceDock', 'Uzay Rıhtımı', 'Space Dock', 450],
+    ['cloudForest', 'Sis Ormanı', 'Cloud Forest', 250],
+    ['lavaFalls', 'Lav Şelalesi', 'Lava Falls', 500],
+    ['candyVale', 'Şeker Vadisi', 'Candy Vale', 350]
   ];
   expected = ['gym', 'sunset', 'rooftop', 'minimal', 'neon'];
   for (row of rows)

@@ -33,7 +33,7 @@ The first launch opens a short lesson: a ghost hand shows the pull, you score on
 - **Timed shots:** later in a run some hoops come with a countdown.
 - **Daily missions:** three new missions every day, with coin rewards and a bonus for finishing all three.
 - **Collectibles:** coins in the world, 14 shop balls, and 6 challenge balls you can only earn by completing their tasks.
-- **8 hand-drawn themes:** School Gym, Beach, Arcade, Skyline, Notebook, Snow Pass, Pipe Reef and Space Dock. Each has its own walls, background and sound, in light and dark mode.
+- **11 hand-drawn themes:** School Gym, Beach, Arcade, Skyline, Notebook, Snow Pass, Pipe Reef, Space Dock, Cloud Forest, Lava Falls and Candy Vale. Each has its own walls, background and sound, in light and dark mode.
 - **Achievements and stats:** milestones with coin rewards, a profile with lifetime statistics, and local high scores.
 - **Promo codes:** enter a code in **Settings** for a one-time reward on your device.
 - **Feel:** cel-shaded art throughout, plus impact sounds, vibration on Android, squash and stretch, and hit-stop.

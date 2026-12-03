@@ -243,3 +243,31 @@ test('Every Court preserves a pending or already paid five-court medal across re
     }
   }
 });
+
+test('Every Court stays locked one court short and unlocks with the last purchase', () =>
+{
+  let game;
+  let ids;
+  let last;
+  let id;
+
+  game = loadQuietGame();
+  // The harness has no running frame to redraw after the purchase.
+  game.evaluate('draw = () => {}');
+  ids = Array.from(game.evaluate('THEME_DISPLAY_ORDER'));
+  assert.equal(ids.length, 11);
+  assert.equal(game.evaluate('ACHIEVEMENT_BY_ID.theme_collection_all.target'), ids.length);
+  last = ids[ids.length - 1];
+  for (id of ids)
+  {
+    if (id !== last)
+      game.evaluate(`ownedThemes.add(${JSON.stringify(id)})`);
+  }
+  game.evaluate('evaluateAchievements({ metrics: ["themeCollection"], announce: false, persist: false })');
+  assert.equal(game.evaluate('ownedThemes.size'), 10);
+  assert.equal(game.evaluate('achievementState.unlockedIds.includes("theme_collection_all")'), false, 'one court missing');
+  game.evaluate(`coins = ECONOMY_PRICES.theme[${JSON.stringify(last)}]`);
+  assert.equal(game.evaluate(`buyTheme(${JSON.stringify(last)})`), true);
+  assert.equal(game.evaluate('coins'), 0);
+  assert.equal(game.evaluate('achievementState.unlockedIds.includes("theme_collection_all")'), true);
+});

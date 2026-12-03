@@ -362,6 +362,9 @@
       snowPass: 200,
       pipeReef: 300,
       spaceDock: 450,
+      cloudForest: 250,
+      lavaFalls: 500,
+      candyVale: 350,
     })
   });
 
@@ -375,7 +378,10 @@
     minimal: Object.freeze({ root: 659.25, wave: "sine", waveGain: 0.9, decay: 0.6, partial: 0, bend: 0, click: 0.3, rim: 420, rimRing: 0.05, thump: 1, chainNet: false }),
     snowPass: Object.freeze({ root: 392.00, wave: "sine", waveGain: 0.85, decay: 0.12, partial: 2, bend: 0.97, click: 0.16, rim: 325, rimRing: 0.033, thump: 0.88, chainNet: false }),
     pipeReef: Object.freeze({ root: 277.18, wave: "sine", waveGain: 0.94, decay: 0.18, partial: 0, bend: 0.84, click: 0.12, rim: 280, rimRing: 0.038, thump: 0.82, chainNet: false }),
-    spaceDock: Object.freeze({ root: 246.94, wave: "triangle", waveGain: 0.83, decay: 0.15, partial: 2, bend: 0.93, click: 0.22, rim: 250, rimRing: 0.046, thump: 0.77, chainNet: false })
+    spaceDock: Object.freeze({ root: 246.94, wave: "triangle", waveGain: 0.83, decay: 0.15, partial: 2, bend: 0.93, click: 0.22, rim: 250, rimRing: 0.046, thump: 0.77, chainNet: false }),
+    cloudForest: Object.freeze({ root: 329.63, wave: "triangle", waveGain: 0.80, decay: 0.105, partial: 0, bend: 0.91, click: 0.30, rim: 300, rimRing: 0.030, thump: 0.95, chainNet: false }),
+    lavaFalls: Object.freeze({ root: 220.00, wave: "triangle", waveGain: 0.92, decay: 0.20, partial: 0, bend: 0.80, click: 0.15, rim: 235, rimRing: 0.048, thump: 0.73, chainNet: false }),
+    candyVale: Object.freeze({ root: 349.23, wave: "sine", waveGain: 0.90, decay: 0.14, partial: 0, bend: 0.88, click: 0.19, rim: 315, rimRing: 0.034, thump: 1.04, chainNet: false })
   });
 
   const BALL_SKIN_DISPLAY_ORDER = Object.freeze([
@@ -402,7 +408,10 @@
     "neon",
     "snowPass",
     "pipeReef",
-    "spaceDock"
+    "spaceDock",
+    "cloudForest",
+    "lavaFalls",
+    "candyVale"
   ]);
 
   const BALL_EFFECT_PRESETS = {
@@ -1630,6 +1639,33 @@
         light: Object.freeze({ rim: "#544497", rimDark: "#3A326F", rimLight: "#B7A7FF", ink: "#27213A", net: "#FFF5CE", netShade: "#A9A4C3", post: "#656382", shadow: courtAlpha("#27213A", 0.14) }),
         dark: Object.freeze({ rim: "#D7B1FF", rimDark: "#876BA8", rimLight: "#FFF0C8", ink: "#251B35", net: "#FFF4CA", netShade: "#A8A0C1", post: "#AAB9DA", shadow: courtAlpha("#251B35", 0.32) })
       }, ["#302C50", "#842A51", "#3E4679"], ["#F7EFFF", "#FFD4A5", "#C7E1FF"])
+    },
+    cloudForest: {
+      id: "cloudForest",
+      nameKey: "themeCloudForest",
+      bgStyle: "cloudForest",
+      ...courtPalettes(COURT_SCENES.cloudForest, {
+        light: Object.freeze({ rim: "#873E83", rimDark: "#5B325F", rimLight: "#F9A5C7", ink: "#34263D", net: "#FFFBDA", netShade: "#A6B58D", post: "#4A7352", shadow: courtAlpha("#34263D", 0.14) }),
+        dark: Object.freeze({ rim: "#F4A0C7", rimDark: "#9F648A", rimLight: "#FFE1BD", ink: "#292337", net: "#FFF6D9", netShade: "#98B392", post: "#99C786", shadow: courtAlpha("#292337", 0.32) })
+      }, ["#244138", "#802950", "#31575A"], ["#F5FAD9", "#FFC2CF", "#AFF2D8"])
+    },
+    lavaFalls: {
+      id: "lavaFalls",
+      nameKey: "themeLavaFalls",
+      bgStyle: "lavaFalls",
+      ...courtPalettes(COURT_SCENES.lavaFalls, {
+        light: Object.freeze({ rim: "#315F80", rimDark: "#24465E", rimLight: "#89D9DC", ink: "#202936", net: "#FFF3C7", netShade: "#ADA5AB", post: "#655572", shadow: courtAlpha("#202936", 0.14) }),
+        dark: Object.freeze({ rim: "#83DCDD", rimDark: "#458B9C", rimLight: "#C8FFF0", ink: "#202333", net: "#FFF2CE", netShade: "#B19AAA", post: "#95A9BC", shadow: courtAlpha("#202333", 0.32) })
+      }, ["#412C45", "#7B2542", "#304C69"], ["#FFF0E0", "#FFD49B", "#ABEDF0"])
+    },
+    candyVale: {
+      id: "candyVale",
+      nameKey: "themeCandyVale",
+      bgStyle: "candyVale",
+      ...courtPalettes(COURT_SCENES.candyVale, {
+        light: Object.freeze({ rim: "#285F70", rimDark: "#21455F", rimLight: "#8CDACF", ink: "#263345", net: "#FFF6CC", netShade: "#9CB3B8", post: "#467C94", shadow: courtAlpha("#263345", 0.14) }),
+        dark: Object.freeze({ rim: "#8FE5CB", rimDark: "#4D959D", rimLight: "#E3FFD0", ink: "#252638", net: "#FFF5CE", netShade: "#AD9FBD", post: "#95BBD0", shadow: courtAlpha("#252638", 0.32) })
+      }, ["#452D4D", "#852850", "#2F4F71"], ["#FFF1E4", "#FFDA99", "#B5F2F1"])
     }
   };
   const ACHIEVEMENTS = Object.freeze([
@@ -1818,6 +1854,9 @@
       themeSnowPass: "Kar Geçidi",
       themePipeReef: "Mercan Koyu",
       themeSpaceDock: "Uzay Rıhtımı",
+      themeCloudForest: "Sis Ormanı",
+      themeLavaFalls: "Lav Şelalesi",
+      themeCandyVale: "Şeker Vadisi",
       classicBall: "Klasik Turuncu",
       invertedBall: "Karanlık Ters",
       neonBall: "Siber Neon",
@@ -2047,6 +2086,9 @@
       themeSnowPass: "Snow Pass",
       themePipeReef: "Pipe Reef",
       themeSpaceDock: "Space Dock",
+      themeCloudForest: "Cloud Forest",
+      themeLavaFalls: "Lava Falls",
+      themeCandyVale: "Candy Vale",
       classicBall: "Classic Orange",
       invertedBall: "Dark Inverted",
       neonBall: "Neon",
