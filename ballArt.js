@@ -733,10 +733,10 @@
     ctx.roundRect(-0.60, -0.38, 1.20, 0.70, 0.24);
     ctx.fillStyle = "#F0AC6B";
     ctx.fill();
-    drawCapsule(ctx, -0.21, 0.09, -0.21, 0.20, 0.15, WARM_WHITE);
-    drawCapsule(ctx, 0.21, 0.09, 0.21, 0.20, 0.15, WARM_WHITE);
+    drawCapsule(ctx, -0.21, 0.13, -0.21, 0.21, 0.15, WARM_WHITE);
+    drawCapsule(ctx, 0.21, 0.13, 0.21, 0.21, 0.15, WARM_WHITE);
     ctx.beginPath();
-    ctx.roundRect(-0.60, -0.57 - lift, 1.20, 0.70, 0.24);
+    ctx.roundRect(-0.60, -0.66 - lift, 1.20, 0.70, 0.24);
     ctx.fillStyle = "#272950";
     ctx.fill();
   }
