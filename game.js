@@ -8853,10 +8853,14 @@
   }
 
   function renderBallCustomizer() {
+    let preview;
+
     if (!customizeBallPreview || !customizeBallName || !ballSkinList) return;
     syncEconomyBalances();
     const selectedSkin = getSelectedBallSkin();
-    customizeBallPreview.replaceChildren(createBallPreviewElement("large"));
+    preview = createBallPreviewElement("large");
+    preview.addEventListener("click", () => auditionBallSound(selectedSkin.id));
+    customizeBallPreview.replaceChildren(preview);
     customizeBallName.textContent = t(selectedSkin.nameKey);
     ballSkinList.replaceChildren(
       createSkinSectionLabel(t("shopBalls")),
@@ -9118,11 +9122,22 @@
     };
   }
 
+  function auditionBallSound(skin_id)
+  {
+    ensureAudio();
+    playGameSound("wall", { strength: 0.5, ballSkinId: skin_id });
+  }
+
   function selectBallSkin(skinId) {
     const skin = BALL_SKINS[skinId];
     if (!skin) return;
-    ensureAudio();
-    playGameSound("button");
+    if (state === "customize")
+      auditionBallSound(skinId);
+    else
+    {
+      ensureAudio();
+      playGameSound("button");
+    }
     if (ownedBallSkins.has(skinId)) {
       applyBallSkin(skinId, false);
       return;

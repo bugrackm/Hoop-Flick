@@ -156,3 +156,53 @@ test('muted impacts produce no audio primitive calls', () =>
     assert.deepEqual(readCalls(game, 'cues'), [['wall', { strength: 1 }]]);
     assert.deepEqual(readCalls(game, 'audioCalls'), []);
 });
+
+test('the customizer auditions a tile or the large preview once per click and respects mute', () =>
+{
+    let game, selected_sound, locked_sound;
+
+    game = loadSoundGame();
+    game.evaluate(`
+        const createElement = document.createElement;
+        document.createElement = (tag) =>
+        {
+            const element = createElement(tag);
+            element.listeners = {};
+            element.addEventListener = (name, fn) => { element.listeners[name] = fn; };
+            return (element);
+        };
+        customizeBallPreview.replaceChildren = (preview) => { customizeBallPreview.child = preview; };
+        ballSkinList.replaceChildren = (...tiles) => { ballSkinList.tiles = tiles; };
+        audioContext = { state: "running" };
+        state = "customize";
+        ownedBallSkins.add("gold");
+        renderBallCustomizer();
+    `);
+    assert.deepEqual(readCalls(game, 'cues'), []);
+    assert.deepEqual(readCalls(game, 'audioCalls'), []);
+
+    game.evaluate('ballSkinList.tiles.find(tile => tile.dataset.skinId === "gold").listeners.click()');
+    assert.equal(game.evaluate('selectedBallSkinId'), 'gold');
+    assert.deepEqual(readCalls(game, 'cues'), [['wall', { strength: 0.5, ballSkinId: 'gold' }]]);
+    selected_sound = readCalls(game, 'audioCalls');
+    assert.equal(selected_sound.length, 2);
+    assert.equal(selected_sound[0][1], 162 * 0.92);
+
+    game.evaluate('customizeBallPreview.child.listeners.click()');
+    assert.deepEqual(readCalls(game, 'cues'), [['wall', { strength: 0.5, ballSkinId: 'gold' }]]);
+    assert.deepEqual(readCalls(game, 'audioCalls'), selected_sound);
+
+    game.evaluate('ballSkinList.tiles.find(tile => tile.dataset.skinId === "crystal").listeners.click()');
+    assert.equal(game.evaluate('selectedBallSkinId'), 'gold');
+    assert.deepEqual(readCalls(game, 'cues'), [['wall', { strength: 0.5, ballSkinId: 'crystal' }]]);
+    locked_sound = readCalls(game, 'audioCalls');
+    assert.equal(locked_sound.length, 2);
+    assert.equal(locked_sound[0][1], 660 * 1.18);
+
+    game.evaluate(`
+        muted = true;
+        customizeBallPreview.child.listeners.click();
+        ballSkinList.tiles.find(tile => tile.dataset.skinId === "classic").listeners.click();
+    `);
+    assert.deepEqual(readCalls(game, 'audioCalls'), []);
+});
