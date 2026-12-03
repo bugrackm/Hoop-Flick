@@ -1699,6 +1699,59 @@
       colors: { light: "#ffe7f7", mid: "#5b2fa8", dark: "#1c1446", seam: "transparent", outline: "#07051a" }
     }
   };
+  // Each new ball burns in its own colours; the set preset keeps the flame shape.
+  const BALL_FLAME_COLORS = Object.freeze({
+    ringPlanet: { flame: ["#FFF1B8", "#E8B64A", "#4A3590"], trail: ["#F2C14E", "#8E77E6", "#FFE9A6"] },
+    finRocket: { flame: ["#FFF4B0", "#FF8A3D", "#C8343A"], trail: ["#FF8A3D", "#FFD166", "#64E4E2"] },
+    cometTail: { flame: ["#EAF8FF", "#8FD3FF", "#5A44A8"], trail: ["#A8E4FF", "#C9B8FF", "#FFFFFF"] },
+    spaceHelmet: { flame: ["#FFE7C2", "#FF8C6B", "#2C2F5C"], trail: ["#FF8C6B", "#FFCF90", "#5A6BC4"] },
+    saucerBeam: { flame: ["#FFFBC2", "#FFE14D", "#5E4AA6"], trail: ["#FFE14D", "#A894F0", "#C7FF9E"] },
+    jellyBell: { flame: ["#F3E6FF", "#E58CFF", "#3A4FA0"], trail: ["#BBF4FF", "#E58CFF", "#7AD0FF"] },
+    turtleShell: { flame: ["#F4FFC9", "#7FD36A", "#2E7A4F"], trail: ["#D4F58E", "#56BD78", "#E8C35A"] },
+    clownFin: { flame: ["#FFF6E0", "#FF8A3A", "#B8402C"], trail: ["#FF8A3A", "#FFFFFF", "#FFC46B"] },
+    mantaWing: { flame: ["#E4FFF6", "#4FE3CC", "#1F6F98"], trail: ["#60EBD5", "#3E9CC4", "#C4FFEA"] },
+    seaStar: { flame: ["#FFEFE2", "#FF8F76", "#2F8A8E"], trail: ["#FF8F76", "#46C8BA", "#FFD2A6"] },
+    icingRing: { flame: ["#FFE8F0", "#FF7FA8", "#A7523A"], trail: ["#FF7FA8", "#FFDA8A", "#8FD8FF"] },
+    mintTwist: { flame: ["#FFFFFF", "#FF5A6E", "#2FA88A"], trail: ["#FF5A6E", "#9AF0CF", "#FFFFFF"] },
+    chocChunk: { flame: ["#FFF0C8", "#E8A04A", "#6A3A26"], trail: ["#E8A04A", "#7A4630", "#FFE3A0"] },
+    icePop: { flame: ["#FFF8C4", "#FFD23F", "#E5484D"], trail: ["#FF5A5F", "#FFD23F", "#B9AEF5"] },
+    jellyMold: { flame: ["#FFE6EE", "#FF5C7A", "#8E2350"], trail: ["#FF5C7A", "#FFA8C2", "#FFE2D7"] },
+    pandaPatch: { flame: ["#FFFFFF", "#9FD68A", "#2E2C3E"], trail: ["#2E2C3E", "#FFFFFF", "#9FD68A"] },
+    frogCroak: { flame: ["#F2FFC4", "#8CDF3C", "#2E6B35"], trail: ["#8CDF3C", "#E4FFA3", "#FF9EB5"] },
+    foxMask: { flame: ["#FFF2DA", "#FF7A3A", "#A83A2E"], trail: ["#FF7A3A", "#FFFFFF", "#FFD585"] },
+    penguinBib: { flame: ["#FFFFFF", "#9FD4F0", "#294B68"], trail: ["#FFB54A", "#ABD9E8", "#FFFFFF"] },
+    lionMane: { flame: ["#FFF3B0", "#F7B532", "#B05A2A"], trail: ["#F7B532", "#D9792E", "#FFE68F"] },
+    rainbowArch: { flame: ["#FFFFFF", "#FF7A8A", "#6A5CC9"], trail: ["#FF6B6B", "#FFD93D", "#6BCB77"] },
+    frostBranch: { flame: ["#FFFFFF", "#A8E6FF", "#447ACF"], trail: ["#D3F8FF", "#8EC9FF", "#FFFFFF"] },
+    twistFunnel: { flame: ["#F7F0FF", "#B9A6E9", "#5A4A8E"], trail: ["#B9A6E9", "#9BE7E0", "#E0D6FF"] },
+    rainPearl: { flame: ["#E8F2FF", "#6FA8FF", "#2A3A8A"], trail: ["#6FA8FF", "#AAC4FF", "#4C62C9"] },
+    windSock: { flame: ["#FFF5E0", "#FF8A4C", "#3A8FB0"], trail: ["#FF8A4C", "#FFFFFF", "#A6EBF6"] },
+    feltServe: { flame: ["#F7FFC5", "#C8F03A", "#4F8A2A"], trail: ["#C8F03A", "#FFFFFF", "#E9FF8A"] },
+    eightSpot: { flame: ["#FFFFFF", "#7A6BB0", "#1C1830"], trail: ["#FFFFFF", "#5E54A0", "#2E2840"] },
+    corkShuttle: { flame: ["#FFFFFF", "#6CC6C0", "#2C6E7C"], trail: ["#FFFFFF", "#D9B98A", "#C5F8D9"] },
+    scrumLace: { flame: ["#FFF6E4", "#E07A4A", "#3E6E70"], trail: ["#80CDC4", "#E07A4A", "#FFFFFF"] },
+    beachPanels: { flame: ["#FFF7D0", "#FF6F61", "#3D7DD8"], trail: ["#FF6F61", "#3DB4F2", "#FFCB45"] }
+  });
+
+  function registerBallFlamePresets()
+  {
+    let id;
+    let skin;
+    let preset;
+
+    for (id of Object.keys(BALL_FLAME_COLORS))
+    {
+      skin = BALL_SKINS[id];
+      preset = Object.assign({}, BALL_EFFECT_PRESETS[skin.effectPreset]);
+      preset.basePreset = skin.effectPreset;
+      preset.perfectFlameColors = BALL_FLAME_COLORS[id].flame;
+      preset.trailColors = BALL_FLAME_COLORS[id].trail;
+      BALL_EFFECT_PRESETS[id] = preset;
+      skin.effectPreset = id;
+    }
+  }
+
+  registerBallFlamePresets();
   // Each challenge ball unlocks once getBallChallengeProgress(metric) reaches target.
   const BALL_CHALLENGES = Object.freeze({
     crystal: Object.freeze({ metric: "perfectStreak", target: 8, descriptionKey: "challengeCrystal" }),
