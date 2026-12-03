@@ -58,8 +58,8 @@ test('every ball skin has a supported art definition', () => {
   const shopIds = JSON.parse(game.evaluate('JSON.stringify(BALL_SKIN_DISPLAY_ORDER)'));
   const challengeIds = JSON.parse(game.evaluate('JSON.stringify(CHALLENGE_SKIN_ORDER)'));
   const presets = JSON.parse(game.evaluate('JSON.stringify(BALL_EFFECT_PRESETS)'));
-  assert.equal(Object.keys(skins).length, 30);
-  assert.equal(shopIds.length, 24);
+  assert.equal(Object.keys(skins).length, 40);
+  assert.equal(shopIds.length, 34);
   for (const id of shopIds.slice(14))
     assert.equal(presets[skins[id].effectPreset].comboThreshold, 3, id);
   assert.equal(challengeIds.length, 6);
@@ -106,7 +106,7 @@ test('all ball art variants draw deterministically without leaking canvas state'
   assert.deepEqual(context.__forbiddenAssignments, [], 'drawBall must not assign shadowBlur or filter');
 });
 
-const motion_periods = { ringPlanet: 1.4, jellyBell: 0.85 };
+const motion_periods = { ringPlanet: 1.4, jellyBell: 0.85, mintTwist: 1 };
 
 test('linked painter geometry stays finite and repeatable through turns and reversals', () =>
 {
@@ -155,4 +155,28 @@ test('linked painter geometry stays finite and repeatable through turns and reve
 test('ball painters use deterministic flat canvas primitives', () =>
 {
   assert.doesNotMatch(ballArtSource, /Math\.random\s*\(|create(?:Radial|Linear|Conic)Gradient|shadowBlur|\.filter\s*=/);
+});
+
+test('wild faces stay upright through a spin while the peppermint turns with it', () =>
+{
+  let game;
+  let renderer;
+  let art;
+  let upright;
+  let turned;
+
+  game = loadGame();
+  renderer = loadBallArtWithRandomGuard();
+  for (const id of ['pandaPatch', 'frogCroak', 'foxMask', 'penguinBib', 'lionMane', 'mintTwist'])
+  {
+    art = JSON.parse(game.evaluate(`JSON.stringify(BALL_SKINS.${id}.art)`));
+    upright = createRecordingContext();
+    turned = createRecordingContext();
+    renderer.drawBall(upright, art, { radius: 16, time: 0.3, rotation: 0, heat: 1 });
+    renderer.drawBall(turned, art, { radius: 16, time: 0.3, rotation: Math.PI, heat: 1 });
+    if (id === 'mintTwist')
+      assert.notDeepEqual(upright.__calls, turned.__calls, id);
+    else
+      assert.deepEqual(upright.__calls, turned.__calls, id);
+  }
 });

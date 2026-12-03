@@ -123,7 +123,10 @@ test('existing achievement unlocks and claims survive the display rename', () =>
 const shelf_names = [
   ['Halkalı', 'Ring Planet'], ['Roket', 'Rocket'], ['Çift Kuyruk', 'Comet'],
   ['Astronot', 'Astronaut'], ['Uçan Daire', 'Saucer'], ['Denizanası', 'Jellyfish'],
-  ['Kaplumbağa', 'Turtle'], ['Palyaço', 'Clownfish'], ['Vatoz', 'Manta Ray'], ['Denizyıldızı', 'Sea Star']
+  ['Kaplumbağa', 'Turtle'], ['Palyaço', 'Clownfish'], ['Vatoz', 'Manta Ray'], ['Denizyıldızı', 'Sea Star'],
+  ['Pembe Halka', 'Doughnut'], ['Nane Şekeri', 'Peppermint'], ['Kurabiye', 'Cookie'],
+  ['Buzlu Çubuk', 'Ice Pop'], ['Jöle', 'Jelly Mold'], ['Panda', 'Panda'],
+  ['Kurbağa', 'Frog'], ['Tilki', 'Fox'], ['Penguen', 'Penguin'], ['Aslan', 'Lion']
 ];
 
 test('new shop balls use the catalogue names and show their descriptions above the purchase copy', () =>

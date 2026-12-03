@@ -888,6 +888,281 @@
     fillCircle(ctx, 0, 0, 0.16, "#A74936");
   }
 
+  function icingRingBase(ctx, r, art, time, heat)
+  {
+    let i;
+    let angle;
+    let reach;
+    let drip;
+
+    ctx.scale(r, r);
+    drip = 0.17 * heatPulse(time, heat, 1);
+    ctx.beginPath();
+    for (i = 0; i <= 48; i += 1)
+    {
+      angle = TAU * i / 48;
+      reach = 0.70 + 0.06 * Math.cos(3 * angle);
+      ctx.lineTo(reach * Math.cos(angle), reach * Math.sin(angle));
+    }
+    ctx.closePath();
+    ctx.fillStyle = "#F75886";
+    ctx.fill();
+    fillCircle(ctx, 0, 0, 0.29, art.outline);
+    if (drip > 0.001)
+      fillOval(ctx, 0, -0.29, 0.17, drip, "#F75886");
+    drawCapsule(ctx, -0.50, -0.20, -0.39, -0.33, 0.11, WARM_WHITE);
+    drawCapsule(ctx, 0.36, 0.38, 0.50, 0.28, 0.11, "#55DBC7");
+  }
+
+  function mintBladePath(ctx, start, twist)
+  {
+    let step;
+    let rho;
+
+    ctx.moveTo(0, 0);
+    for (step = 1; step <= 8; step += 1)
+    {
+      rho = step / 8;
+      ctx.lineTo(1.05 * rho * Math.cos(start + twist * rho), 1.05 * rho * Math.sin(start + twist * rho));
+    }
+    ctx.arc(0, 0, 1.05, start + twist, start + twist + Math.PI / 2);
+    for (step = 8; step >= 1; step -= 1)
+    {
+      rho = step / 8;
+      ctx.lineTo(1.05 * rho * Math.cos(start + Math.PI / 2 + twist * rho), 1.05 * rho * Math.sin(start + Math.PI / 2 + twist * rho));
+    }
+    ctx.closePath();
+  }
+
+  function mintTwistBase(ctx, r, art, time, heat)
+  {
+    let twist;
+
+    ctx.scale(r, r);
+    twist = 1.65 + 0.85 * heatPulse(time, heat, 1);
+    ctx.beginPath();
+    mintBladePath(ctx, 0, twist);
+    mintBladePath(ctx, Math.PI, twist);
+    ctx.fillStyle = "#EB3752";
+    ctx.fill();
+  }
+
+  function chocChunk(ctx, x, y, width, height, angle)
+  {
+    let half_w;
+    let half_h;
+    let cut;
+
+    half_w = width / 2;
+    half_h = height / 2;
+    cut = Math.min(width, height) * 0.32;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    fillPolygon(ctx, [[-half_w, -half_h], [half_w - cut, -half_h], [half_w, -half_h + cut], [half_w, half_h], [-half_w, half_h]], "#673536");
+    ctx.restore();
+  }
+
+  function chocChunkBase(ctx, r, art, time, heat)
+  {
+    let melt;
+    let width;
+    let height;
+
+    ctx.scale(r, r);
+    melt = heatPulse(time, heat, 1);
+    width = 0.34 + 0.24 * melt;
+    height = 0.34 - 0.09 * melt;
+    chocChunk(ctx, -0.28, -0.32, 0.50, 0.50, -0.18);
+    chocChunk(ctx, 0.43, -0.03, 0.40, 0.40, 0.22);
+    chocChunk(ctx, -0.08, 0.45 + (0.34 - height) / 2, width, height, 0.10 * (1 - melt));
+  }
+
+  function icePopBase(ctx, r, art, time, heat)
+  {
+    let cycle;
+    let stretch;
+
+    ctx.scale(r, r);
+    cycle = (time / 0.9) % 1;
+    stretch = 0.22 * heat * Math.min(1, cycle * 2);
+    ctx.fillStyle = "#ECA961";
+    ctx.beginPath();
+    ctx.roundRect(-0.11, 0.30, 0.22, 0.54, 0.11);
+    ctx.fill();
+    if (heat > 0 && cycle >= 0.5 && cycle < 0.85)
+    {
+      ctx.save();
+      ctx.globalAlpha *= heat;
+      fillCircle(ctx, -0.25, 0.62 + (cycle - 0.5) * 0.6, 0.08, "#FFD849");
+      ctx.restore();
+      stretch = 0;
+    }
+    drawTeardrop(ctx, -0.25, 0.42 + stretch * 0.5, 0.18 + stretch, 0.16, 0, "#FFD849");
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(-0.435, -0.74, 0.87, 1.14, [0.40, 0.40, 0.16, 0.16]);
+    ctx.clip();
+    ctx.fillStyle = "#FFD849";
+    ctx.fillRect(-0.5, -0.8, 1, 1.3);
+    ctx.fillStyle = "#FF5868";
+    ctx.fillRect(-0.5, -0.8, 1, 0.7);
+    ctx.restore();
+  }
+
+  function jellyMoldPath(ctx)
+  {
+    let i;
+    let x;
+
+    ctx.beginPath();
+    ctx.moveTo(-0.36, -0.52);
+    ctx.lineTo(0.36, -0.52);
+    ctx.quadraticCurveTo(0.46, -0.05, 0.64, 0.40);
+    for (i = 0; i < 4; i += 1)
+    {
+      x = 0.64 - i * 0.32;
+      ctx.quadraticCurveTo(x - 0.16, 0.30, x - 0.32, 0.40);
+    }
+    ctx.quadraticCurveTo(-0.46, -0.05, -0.36, -0.52);
+    ctx.closePath();
+  }
+
+  function jellyMoldBase(ctx, r, art, time, heat)
+  {
+    let shear;
+
+    ctx.scale(r, r);
+    shear = 0.19 * heat * Math.sin(TAU * 1.6 * time);
+    fillOval(ctx, 0, 0.49, 0.75, 0.12, WARM_WHITE);
+    ctx.save();
+    ctx.transform(1, 0, -shear / 0.92, 1, shear * 0.40 / 0.92, 0);
+    jellyMoldPath(ctx);
+    ctx.fillStyle = "#C5245C";
+    ctx.fill();
+    ctx.clip();
+    fillPolygon(ctx, [[-0.31, -0.52], [-0.13, -0.52], [-0.20, 0.42], [-0.40, 0.42]], "#FA5582");
+    fillPolygon(ctx, [[0.13, -0.52], [0.31, -0.52], [0.40, 0.42], [0.20, 0.42]], "#FA5582");
+    ctx.restore();
+  }
+
+  function pandaPatchBase(ctx, r, art, time, heat)
+  {
+    let blink;
+    let side;
+
+    ctx.scale(r, r);
+    blink = heatPulse(time, heat, 1.1);
+    for (side = -1; side <= 1; side += 2)
+      fillOval(ctx, side * 0.38, -0.12, 0.27, 0.35, art.outline, -side * 26 * Math.PI / 180);
+    fillCircle(ctx, -0.36, -0.10, 0.10, WARM_WHITE);
+    if (blink < 0.6)
+      fillOval(ctx, 0.36, -0.10, 0.10, 0.10 * (1 - blink), WARM_WHITE);
+    else
+    {
+      ctx.strokeStyle = WARM_WHITE;
+      ctx.lineWidth = 0.07;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(0.36, -0.16, 0.10, 0.35 * Math.PI, 0.65 * Math.PI);
+      ctx.stroke();
+    }
+    fillOval(ctx, 0, 0.30, 0.145, 0.10, art.outline);
+  }
+
+  function frogCroakBase(ctx, r, art, time, heat)
+  {
+    let puff;
+    let side;
+
+    ctx.scale(r, r);
+    puff = heatPulse(time, heat, 1);
+    fillOval(ctx, 0, 0.20 + 0.14 + 0.105 * puff, 0.36 + 0.15 * puff, 0.14 + 0.105 * puff, "#D6F56D");
+    ctx.beginPath();
+    ctx.moveTo(-0.58, 0.04);
+    ctx.quadraticCurveTo(0, 0.42, 0.58, 0.04);
+    ctx.strokeStyle = art.outline;
+    ctx.lineWidth = 0.10;
+    ctx.lineCap = "round";
+    ctx.stroke();
+    for (side = -1; side <= 1; side += 2)
+    {
+      fillCircle(ctx, side * 0.40, -0.39, 0.24, WARM_WHITE);
+      fillCircle(ctx, side * 0.40, -0.37, 0.10, art.outline);
+    }
+  }
+
+  function foxMaskBase(ctx, r, art, time, heat)
+  {
+    let flick;
+    let side;
+
+    ctx.scale(r, r);
+    flick = 0.16 * heatPulse(time, heat, 1);
+    for (side = -1; side <= 1; side += 2)
+    {
+      ctx.beginPath();
+      ctx.moveTo(side * (0.79 + flick), -0.20 - flick);
+      ctx.quadraticCurveTo(side * 0.80, 0.30, side * 0.61, 0.50);
+      ctx.lineTo(0, 0.65);
+      ctx.quadraticCurveTo(side * 0.24, 0.12, side * (0.79 + flick), -0.20 - flick);
+      ctx.fillStyle = WARM_WHITE;
+      ctx.fill();
+      fillCircle(ctx, side * 0.28, -0.16, 0.09, art.outline);
+    }
+    fillPolygon(ctx, [[-0.15, 0.38], [0.15, 0.38], [0, 0.60]], art.outline);
+  }
+
+  function penguinBibBase(ctx, r, art, time, heat)
+  {
+    let drop;
+
+    ctx.scale(r, r);
+    drop = 0.17 * heatPulse(time, heat, 1);
+    ctx.beginPath();
+    ctx.moveTo(0, -0.64);
+    ctx.bezierCurveTo(0.36, -0.64, 0.30, -0.20, 0.53, 0.20);
+    ctx.bezierCurveTo(0.70, 0.52, 0.30, 0.64, 0, 0.64);
+    ctx.bezierCurveTo(-0.30, 0.64, -0.70, 0.52, -0.53, 0.20);
+    ctx.bezierCurveTo(-0.30, -0.20, -0.36, -0.64, 0, -0.64);
+    ctx.fillStyle = WARM_WHITE;
+    ctx.fill();
+    fillCircle(ctx, -0.17, -0.24, 0.07, art.outline);
+    fillCircle(ctx, 0.17, -0.24, 0.07, art.outline);
+    if (drop > 0.001)
+      fillPolygon(ctx, [[-0.24, 0.04], [0.24, 0.04], [0.20, 0.04 + drop], [-0.20, 0.04 + drop]], art.outline);
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 0.05;
+    ctx.strokeStyle = "#FF982E";
+    fillPolygon(ctx, [[-0.31, 0.04], [0, -0.155], [0.31, 0.04]], "#FF982E");
+    ctx.stroke();
+    fillPolygon(ctx, [[-0.31, 0.04 + drop], [0.31, 0.04 + drop], [0, 0.235 + drop]], "#FF982E");
+    ctx.stroke();
+  }
+
+  function lionManeBase(ctx, r, art, time, heat)
+  {
+    let i;
+    let angle;
+    let bulge;
+    let lean;
+
+    ctx.scale(r, r);
+    bulge = TAU * 0.8 * time - Math.PI / 2;
+    fillCircle(ctx, 0, 0, 0.67, "#C6562F");
+    for (i = 0; i < 8; i += 1)
+    {
+      angle = TAU * i / 8 - Math.PI / 2;
+      lean = Math.max(0, Math.cos(angle - bulge));
+      lean = 0.10 * heat * lean * lean * lean;
+      fillCircle(ctx, (0.66 + lean) * Math.cos(angle), (0.66 + lean) * Math.sin(angle), 0.19, "#C6562F");
+    }
+    fillCircle(ctx, 0, 0, 0.47, "#FFD56A");
+    fillCircle(ctx, -0.17, -0.13, 0.06, art.outline);
+    fillCircle(ctx, 0.17, -0.13, 0.06, art.outline);
+    fillOval(ctx, 0, 0.17, 0.16, 0.11, WARM_WHITE);
+    fillPolygon(ctx, [[-0.07, 0.08], [0.07, 0.08], [0, 0.16]], art.outline);
+  }
 
   const PAINTERS = {
     ringPlanet: { base: ringPlanetBase },
@@ -900,6 +1175,16 @@
     clownFin: { base: clownFinBase },
     mantaWing: { base: mantaWingBase },
     seaStar: { base: seaStarBase },
+    icingRing: { base: icingRingBase },
+    mintTwist: { base: mintTwistBase },
+    chocChunk: { base: chocChunkBase },
+    icePop: { base: icePopBase },
+    jellyMold: { base: jellyMoldBase },
+    pandaPatch: { base: pandaPatchBase, worldUpright: true },
+    frogCroak: { base: frogCroakBase, worldUpright: true },
+    foxMask: { base: foxMaskBase, worldUpright: true },
+    penguinBib: { base: penguinBibBase, worldUpright: true },
+    lionMane: { base: lionManeBase, worldUpright: true },
     classic: { base: classicBase }, inverted: { base: invertedBase }, watermelon: { base: watermelonBase },
     magma: { base: magmaBase, glow: magmaGlow }, toxic: { base: toxicBase, glow: toxicGlow },
     bloodMoon: { base: bloodMoonBase }, zebra: { base: zebraBase }, earth: { base: earthBase },

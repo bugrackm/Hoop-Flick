@@ -362,7 +362,17 @@
       turtleShell: 150,
       clownFin: 125,
       mantaWing: 175,
-      seaStar: 100
+      seaStar: 100,
+      icingRing: 150,
+      mintTwist: 200,
+      chocChunk: 100,
+      icePop: 125,
+      jellyMold: 175,
+      pandaPatch: 100,
+      frogCroak: 150,
+      foxMask: 125,
+      penguinBib: 125,
+      lionMane: 175
     }),
     theme: Object.freeze({
       gym: 0,
@@ -407,7 +417,17 @@
     "turtleShell",
     "clownFin",
     "mantaWing",
-    "seaStar"
+    "seaStar",
+    "icingRing",
+    "mintTwist",
+    "chocChunk",
+    "icePop",
+    "jellyMold",
+    "pandaPatch",
+    "frogCroak",
+    "foxMask",
+    "penguinBib",
+    "lionMane"
   ]);
   const THEME_DISPLAY_ORDER = Object.freeze([
     "gym",
@@ -651,6 +671,32 @@
       gravityModifier: 110,
       shrinkRate: 11,
       trailInterval: 0.049,
+      comboThreshold: 3
+    },
+    sugarPop: {
+      perfectStyle: "splash",
+      perfectFlameShape: "spirit",
+      perfectFlameColors: ["#FFF4C2", "#FF7698", "#822D84"],
+      trailColors: ["#FF7698", "#FFD04E", "#9B6EE2"],
+      perfectFlameIntensity: 1.00,
+      perfectFlameSize: 20,
+      perfectFlameLifetime: 0.31,
+      gravityModifier: 65,
+      shrinkRate: 13,
+      trailInterval: 0.047,
+      comboThreshold: 3
+    },
+    pawBounce: {
+      perfectStyle: "halo",
+      perfectFlameShape: "flame",
+      perfectFlameColors: ["#FFF3AB", "#FFAB44", "#A74852"],
+      trailColors: ["#FFAB44", "#E95D56", "#F6D875"],
+      perfectFlameIntensity: .96,
+      perfectFlameSize: 21,
+      perfectFlameLifetime: 0.34,
+      gravityModifier: -75,
+      shrinkRate: 9,
+      trailInterval: 0.051,
       comboThreshold: 3
     }
   };
@@ -1238,6 +1284,136 @@
         outline: "#163D4C", outlineWidth: 0.17, highlightAlpha: 0.18
       },
       colors: { light: "#C4F9BA", mid: "#46C8BA", dark: "#287884", seam: "#163D4C", outline: "#163D4C" }
+    },
+    icingRing: {
+      id: "icingRing",
+      sound: { family: "jelly", pitch: 0.72, tone: -0.83 },
+      nameKey: "icingRingBall",
+      descriptionKey: "icingRingDescription",
+      effectPreset: "sugarPop",
+      assetPath: "",
+      art: {
+        id: "icingRing", body: "#E99C48", shadow: "#A75234", rim: "#FFDA8A",
+        outline: "#4B2831", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#FFDA8A", mid: "#E99C48", dark: "#A75234", seam: "#4B2831", outline: "#4B2831" }
+    },
+    mintTwist: {
+      id: "mintTwist",
+      sound: { family: "glass", pitch: 1.38, tone: -0.48 },
+      nameKey: "mintTwistBall",
+      descriptionKey: "mintTwistDescription",
+      effectPreset: "sugarPop",
+      assetPath: "",
+      art: {
+        id: "mintTwist", body: "#FFF5D5", shadow: "#CC9F9E", rim: "#FFFFFF",
+        outline: "#502544", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#FFFFFF", mid: "#FFF5D5", dark: "#CC9F9E", seam: "#502544", outline: "#502544" }
+    },
+    chocChunk: {
+      id: "chocChunk",
+      sound: { family: "wood", pitch: 1.22, tone: 0.43 },
+      nameKey: "chocChunkBall",
+      descriptionKey: "chocChunkDescription",
+      effectPreset: "sugarPop",
+      assetPath: "",
+      art: {
+        id: "chocChunk", body: "#F8B954", shadow: "#C77935", rim: "#FFE399",
+        outline: "#502E29", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#FFE399", mid: "#F8B954", dark: "#C77935", seam: "#502E29", outline: "#502E29" }
+    },
+    icePop: {
+      id: "icePop",
+      sound: { family: "glass", pitch: 0.98, tone: 0.67 },
+      nameKey: "icePopBall",
+      descriptionKey: "icePopDescription",
+      effectPreset: "sugarPop",
+      assetPath: "",
+      art: {
+        id: "icePop", body: "#4C387F", shadow: "#35285D", rim: "#B9AEF5",
+        outline: "#261D39", outlineWidth: 0.17, highlightAlpha: 0.18, darkBody: true
+      },
+      colors: { light: "#B9AEF5", mid: "#4C387F", dark: "#35285D", seam: "#261D39", outline: "#261D39" }
+    },
+    jellyMold: {
+      id: "jellyMold",
+      sound: { family: "jelly", pitch: 1.40, tone: -0.72 },
+      nameKey: "jellyMoldBall",
+      descriptionKey: "jellyMoldDescription",
+      effectPreset: "sugarPop",
+      assetPath: "",
+      art: {
+        id: "jellyMold", body: "#FFA8C2", shadow: "#C56597", rim: "#FFE2D7",
+        outline: "#612644", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#FFE2D7", mid: "#FFA8C2", dark: "#C56597", seam: "#612644", outline: "#612644" }
+    },
+    pandaPatch: {
+      id: "pandaPatch",
+      sound: { family: "rubber", pitch: 0.90, tone: 0.78 },
+      nameKey: "pandaPatchBall",
+      descriptionKey: "pandaPatchDescription",
+      effectPreset: "pawBounce",
+      assetPath: "",
+      art: {
+        id: "pandaPatch", body: "#FFF5DB", shadow: "#CFBCC6", rim: "#FFFFFF",
+        outline: "#282638", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#FFFFFF", mid: "#FFF5DB", dark: "#CFBCC6", seam: "#282638", outline: "#282638" }
+    },
+    frogCroak: {
+      id: "frogCroak",
+      sound: { family: "jelly", pitch: 0.94, tone: -0.98 },
+      nameKey: "frogCroakBall",
+      descriptionKey: "frogCroakDescription",
+      effectPreset: "pawBounce",
+      assetPath: "",
+      art: {
+        id: "frogCroak", body: "#8CDF3C", shadow: "#46863D", rim: "#E4FFA3",
+        outline: "#28482A", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#E4FFA3", mid: "#8CDF3C", dark: "#46863D", seam: "#28482A", outline: "#28482A" }
+    },
+    foxMask: {
+      id: "foxMask",
+      sound: { family: "paper", pitch: 0.75, tone: -0.76 },
+      nameKey: "foxMaskBall",
+      descriptionKey: "foxMaskDescription",
+      effectPreset: "pawBounce",
+      assetPath: "",
+      art: {
+        id: "foxMask", body: "#FF793A", shadow: "#C34735", rim: "#FFD585",
+        outline: "#4F2A31", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#FFD585", mid: "#FF793A", dark: "#C34735", seam: "#4F2A31", outline: "#4F2A31" }
+    },
+    penguinBib: {
+      id: "penguinBib",
+      sound: { family: "wood", pitch: 1.07, tone: -0.84 },
+      nameKey: "penguinBibBall",
+      descriptionKey: "penguinBibDescription",
+      effectPreset: "pawBounce",
+      assetPath: "",
+      art: {
+        id: "penguinBib", body: "#294B68", shadow: "#20314C", rim: "#ABD9E8",
+        outline: "#172338", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#ABD9E8", mid: "#294B68", dark: "#20314C", seam: "#172338", outline: "#172338" }
+    },
+    lionMane: {
+      id: "lionMane",
+      sound: { family: "wood", pitch: 0.91, tone: 0.80 },
+      nameKey: "lionManeBall",
+      descriptionKey: "lionManeDescription",
+      effectPreset: "pawBounce",
+      assetPath: "",
+      art: {
+        id: "lionMane", body: "#F7B532", shadow: "#BC6929", rim: "#FFE68F",
+        outline: "#4A2B30", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#FFE68F", mid: "#F7B532", dark: "#BC6929", seam: "#4A2B30", outline: "#4A2B30" }
     },
     // Challenge balls: never sold, unlocked only through BALL_CHALLENGES.
     crystal: {
@@ -1934,6 +2110,26 @@
       mantaWingDescription: "Kanat uçları birlikte suya dalar.",
       seaStarBall: "Denizyıldızı",
       seaStarDescription: "Beş mercan rengi kolunu suya açar.",
+      icingRingBall: "Pembe Halka",
+      icingRingDescription: "Çilekli sos ortadaki deliğe doğru akar.",
+      mintTwistBall: "Nane Şekeri",
+      mintTwistDescription: "Kırmızı şerit beyaz şekerin içine kıvrılır.",
+      chocChunkBall: "Kurabiye",
+      chocChunkDescription: "Üç iri çikolata parçası, tek lokmalık kurabiye.",
+      icePopBall: "Buzlu Çubuk",
+      icePopDescription: "Limon sarısı buzdan bir damla sarkar.",
+      jellyMoldBall: "Jöle",
+      jellyMoldDescription: "Tabağın üstünde vişneli jöle titrer.",
+      pandaPatchBall: "Panda",
+      pandaPatchDescription: "Kara göz lekesinin içinden göz kırpar.",
+      frogCroakBall: "Kurbağa",
+      frogCroakDescription: "Vıraklarken çenesinin altı balon gibi şişer.",
+      foxMaskBall: "Tilki",
+      foxMaskDescription: "Sivri burnunun iki yanında beyaz yanaklar kabarır.",
+      penguinBibBall: "Penguen",
+      penguinBibDescription: "Turuncu gagasını açıp selam verir.",
+      lionManeBall: "Aslan",
+      lionManeDescription: "Kükreyince yelesi dalga dalga kabarır.",
       classicBall: "Klasik Turuncu",
       invertedBall: "Karanlık Ters",
       neonBall: "Siber Neon",
@@ -2184,6 +2380,26 @@
       mantaWingDescription: "Two wingtips dip into the blue together.",
       seaStarBall: "Sea Star",
       seaStarDescription: "Five coral arms stretch into the water.",
+      icingRingBall: "Doughnut",
+      icingRingDescription: "Strawberry icing drips into the hole.",
+      mintTwistBall: "Peppermint",
+      mintTwistDescription: "A red ribbon curls through white candy.",
+      chocChunkBall: "Cookie",
+      chocChunkDescription: "Three big chocolate chunks in one little cookie.",
+      icePopBall: "Ice Pop",
+      icePopDescription: "A drop hangs from the lemon ice.",
+      jellyMoldBall: "Jelly Mold",
+      jellyMoldDescription: "Cherry jelly wobbles on its plate.",
+      pandaPatchBall: "Panda",
+      pandaPatchDescription: "A panda winks from behind one black patch.",
+      frogCroakBall: "Frog",
+      frogCroakDescription: "A frog puffs its throat for a croak.",
+      foxMaskBall: "Fox",
+      foxMaskDescription: "White cheeks flare on either side of a pointed nose.",
+      penguinBibBall: "Penguin",
+      penguinBibDescription: "A penguin opens its orange beak to say hello.",
+      lionManeBall: "Lion",
+      lionManeDescription: "A roar ripples through a shaggy mane.",
       classicBall: "Classic Orange",
       invertedBall: "Dark Inverted",
       neonBall: "Neon",
