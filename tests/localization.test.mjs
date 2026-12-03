@@ -167,3 +167,34 @@ test('new shop balls use the catalogue names and show their descriptions above t
   game.evaluate('selectBallSkin("zebra")');
   assert.equal(game.evaluate('shopDialogDescription.hidden'), true);
 });
+
+test('court shop order, translated labels and prices match the catalogue', () =>
+{
+  let game;
+  let rows;
+  let order;
+  let expected;
+  let row;
+
+  game = loadGame();
+  rows = [
+    ['snowPass', 'Kar Geçidi', 'Snow Pass', 200],
+    ['pipeReef', 'Mercan Koyu', 'Pipe Reef', 300],
+    ['spaceDock', 'Uzay Rıhtımı', 'Space Dock', 450],
+    ['cloudForest', 'Sis Ormanı', 'Cloud Forest', 250],
+    ['lavaFalls', 'Lav Şelalesi', 'Lava Falls', 500],
+    ['candyVale', 'Şeker Vadisi', 'Candy Vale', 350]
+  ];
+  expected = ['gym', 'sunset', 'rooftop', 'minimal', 'neon'];
+  for (row of rows)
+  {
+    expected.push(row[0]);
+    game.evaluate('language = "tr"');
+    assert.equal(game.evaluate(`t(THEMES.${row[0]}.nameKey)`), row[1]);
+    game.evaluate('language = "en"');
+    assert.equal(game.evaluate(`t(THEMES.${row[0]}.nameKey)`), row[2]);
+    assert.equal(game.evaluate(`ECONOMY_PRICES.theme.${row[0]}`), row[3]);
+  }
+  order = Array.from(game.evaluate('THEME_DISPLAY_ORDER'));
+  assert.deepEqual(order, expected);
+});

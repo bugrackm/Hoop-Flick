@@ -332,3 +332,67 @@ test('buying the last of the 44 shop balls unlocks Full Rack once, through a rel
   assert.equal(game.evaluate('achievementState.claimedIds.includes("ball_collection_all")'), true);
   assert.equal(game.evaluate('claimAchievementReward("ball_collection_all")'), false);
 });
+
+test('Every Court preserves a pending or already paid five-court medal across reloads', async () =>
+{
+  let paid;
+  let save;
+  let storage;
+  let game;
+  let reload;
+  let id;
+
+  id = 'theme_collection_all';
+  for (paid of [false, true])
+  {
+    save = JSON.parse(loadGame().evaluate('JSON.stringify(makeSaveObject())'));
+    save.ownedThemes = ['gym', 'sunset', 'neon', 'rooftop', 'minimal'];
+    save.coins = 310;
+    save.achievements.unlockedIds = [id];
+    save.achievements.claimedIds = paid ? [id] : [];
+    storage = new Map([['hoop-flick-save-v4', JSON.stringify(save)]]);
+    for (reload = 0; reload < 2; reload += 1)
+    {
+      game = loadGame({ storage });
+      game.evaluate('applyMigratedSave(migrateSaveData(readLocalSaveRecord().save, true))');
+      game.evaluate('gameBooted = true; persistenceReady = true; muted = true');
+      game.evaluate('evaluateAchievements({ metrics: ["themeCollection"], announce: false, persist: false })');
+      assert.equal(game.evaluate('ownedThemes.size'), 5);
+      assert.ok(game.evaluate('ACHIEVEMENT_BY_ID.theme_collection_all.target') > 5);
+      assert.equal(game.evaluate('achievementState.unlockedIds.includes("theme_collection_all")'), true);
+      assert.equal(game.evaluate('achievementState.claimedIds.includes("theme_collection_all")'), paid || reload > 0);
+      assert.equal(game.evaluate('claimAchievementReward("theme_collection_all")'), !paid && reload === 0);
+      assert.equal(game.evaluate('claimAchievementReward("theme_collection_all")'), false);
+      assert.equal(game.evaluate('coins'), paid ? 310 : 410);
+      await game.evaluate('drainSaveQueue()');
+    }
+  }
+});
+
+test('Every Court stays locked one court short and unlocks with the last purchase', () =>
+{
+  let game;
+  let ids;
+  let last;
+  let id;
+
+  game = loadQuietGame();
+  // The harness has no running frame to redraw after the purchase.
+  game.evaluate('draw = () => {}');
+  ids = Array.from(game.evaluate('THEME_DISPLAY_ORDER'));
+  assert.equal(ids.length, 11);
+  assert.equal(game.evaluate('ACHIEVEMENT_BY_ID.theme_collection_all.target'), ids.length);
+  last = ids[ids.length - 1];
+  for (id of ids)
+  {
+    if (id !== last)
+      game.evaluate(`ownedThemes.add(${JSON.stringify(id)})`);
+  }
+  game.evaluate('evaluateAchievements({ metrics: ["themeCollection"], announce: false, persist: false })');
+  assert.equal(game.evaluate('ownedThemes.size'), 10);
+  assert.equal(game.evaluate('achievementState.unlockedIds.includes("theme_collection_all")'), false, 'one court missing');
+  game.evaluate(`coins = ECONOMY_PRICES.theme[${JSON.stringify(last)}]`);
+  assert.equal(game.evaluate(`buyTheme(${JSON.stringify(last)})`), true);
+  assert.equal(game.evaluate('coins'), 0);
+  assert.equal(game.evaluate('achievementState.unlockedIds.includes("theme_collection_all")'), true);
+});
