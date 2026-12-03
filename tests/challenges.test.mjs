@@ -304,3 +304,31 @@ test('Comet and Jellyfish purchases persist and ignite on the third swish', asyn
     }
   }
 });
+
+test('buying the last of the 44 shop balls unlocks Full Rack once, through a reload', async () =>
+{
+  let save;
+  let storage;
+  let game;
+  let shop_ids;
+  let challenge_ids;
+
+  game = loadGame();
+  save = JSON.parse(game.evaluate('JSON.stringify(makeSaveObject())'));
+  shop_ids = JSON.parse(game.evaluate('JSON.stringify(BALL_SKIN_DISPLAY_ORDER)'));
+  challenge_ids = JSON.parse(game.evaluate('JSON.stringify(CHALLENGE_SKIN_ORDER)'));
+  assert.equal(shop_ids.length, 44);
+  assert.equal(game.evaluate('Object.keys(BALL_SKINS).length'), 50);
+  save.ownedBallSkins = [...challenge_ids, ...shop_ids.slice(0, 43)];
+  save.coins = 200;
+  storage = new Map([['hoop-flick-save-v4', JSON.stringify(save)]]);
+  game = await bootCollectionSave(storage);
+  assert.equal(game.evaluate('achievementState.unlockedIds.includes("ball_collection_all")'), false);
+  game.evaluate('lesson.active = false; selectBallSkin("beachPanels"); confirmShopDialog()');
+  assert.equal(owned(game, 'beachPanels'), true);
+  assert.equal(game.evaluate('achievementState.unlockedIds.includes("ball_collection_all")'), true);
+  assert.equal(game.evaluate('claimAchievementReward("ball_collection_all")'), true);
+  game = await bootCollectionSave(storage);
+  assert.equal(game.evaluate('achievementState.claimedIds.includes("ball_collection_all")'), true);
+  assert.equal(game.evaluate('claimAchievementReward("ball_collection_all")'), false);
+});

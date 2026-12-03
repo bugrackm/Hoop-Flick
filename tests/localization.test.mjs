@@ -126,7 +126,10 @@ const shelf_names = [
   ['Kaplumbağa', 'Turtle'], ['Palyaço', 'Clownfish'], ['Vatoz', 'Manta Ray'], ['Denizyıldızı', 'Sea Star'],
   ['Pembe Halka', 'Doughnut'], ['Nane Şekeri', 'Peppermint'], ['Kurabiye', 'Cookie'],
   ['Buzlu Çubuk', 'Ice Pop'], ['Jöle', 'Jelly Mold'], ['Panda', 'Panda'],
-  ['Kurbağa', 'Frog'], ['Tilki', 'Fox'], ['Penguen', 'Penguin'], ['Aslan', 'Lion']
+  ['Kurbağa', 'Frog'], ['Tilki', 'Fox'], ['Penguen', 'Penguin'], ['Aslan', 'Lion'],
+  ['Gökkuşağı', 'Rainbow'], ['Kar Tanesi', 'Snowflake'], ['Hortum', 'Twister'],
+  ['Damla', 'Raindrop'], ['Esinti', 'Windsock'], ['Tenis Topu', 'Tennis Ball'],
+  ['Sekizli', 'Eight Ball'], ['Tüylü Top', 'Shuttlecock'], ['Ragbi Topu', 'Rugby Ball'], ['Plaj Topu', 'Beach Ball']
 ];
 
 test('new shop balls use the catalogue names and show their descriptions above the purchase copy', () =>

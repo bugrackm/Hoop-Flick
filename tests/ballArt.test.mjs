@@ -58,8 +58,8 @@ test('every ball skin has a supported art definition', () => {
   const shopIds = JSON.parse(game.evaluate('JSON.stringify(BALL_SKIN_DISPLAY_ORDER)'));
   const challengeIds = JSON.parse(game.evaluate('JSON.stringify(CHALLENGE_SKIN_ORDER)'));
   const presets = JSON.parse(game.evaluate('JSON.stringify(BALL_EFFECT_PRESETS)'));
-  assert.equal(Object.keys(skins).length, 40);
-  assert.equal(shopIds.length, 34);
+  assert.equal(Object.keys(skins).length, 50);
+  assert.equal(shopIds.length, 44);
   for (const id of shopIds.slice(14))
     assert.equal(presets[skins[id].effectPreset].comboThreshold, 3, id);
   assert.equal(challengeIds.length, 6);
@@ -106,7 +106,7 @@ test('all ball art variants draw deterministically without leaking canvas state'
   assert.deepEqual(context.__forbiddenAssignments, [], 'drawBall must not assign shadowBlur or filter');
 });
 
-const motion_periods = { ringPlanet: 1.4, jellyBell: 0.85, mintTwist: 1 };
+const motion_periods = { ringPlanet: 1.4, jellyBell: 0.85, mintTwist: 1, twistFunnel: 1 / 1.2, beachPanels: 1.2 };
 
 test('linked painter geometry stays finite and repeatable through turns and reversals', () =>
 {

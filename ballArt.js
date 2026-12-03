@@ -1164,6 +1164,286 @@
     fillPolygon(ctx, [[-0.07, 0.08], [0.07, 0.08], [0, 0.16]], art.outline);
   }
 
+  function rainbowArchBase(ctx, r, art, time, heat)
+  {
+    let colors;
+    let i;
+    let travel;
+    let angle;
+
+    ctx.scale(r, r);
+    colors = ["#E94A67", "#FFE15A", "#267C76"];
+    ctx.lineWidth = 0.20;
+    ctx.lineCap = "butt";
+    for (i = 0; i < 3; i += 1)
+    {
+      ctx.strokeStyle = colors[i];
+      ctx.beginPath();
+      ctx.arc(0, 0.33, 0.71 - 0.20 * i, Math.PI, TAU);
+      ctx.stroke();
+    }
+    if (heat <= 0)
+      return;
+    travel = (time / 0.85) % 1;
+    angle = Math.PI + travel * Math.PI;
+    ctx.save();
+    ctx.globalAlpha *= heat * Math.sin(travel * Math.PI);
+    ctx.strokeStyle = WARM_WHITE;
+    ctx.lineWidth = 0.10;
+    ctx.beginPath();
+    ctx.arc(0, 0.33, 0.71, Math.max(Math.PI, angle - 0.21), Math.min(TAU, angle + 0.21));
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function frostBranchBase(ctx, r, art, time, heat)
+  {
+    let reach;
+    let i;
+    let side;
+    let angle;
+    let x;
+    let y;
+
+    ctx.scale(r, r);
+    reach = 0.22 + 0.14 * heatPulse(time, heat, 1.3);
+    for (i = 0; i < 6; i += 1)
+    {
+      angle = TAU * i / 6 - Math.PI / 2;
+      x = 0.38 * Math.cos(angle);
+      y = 0.38 * Math.sin(angle);
+      drawCapsule(ctx, 0.07 * Math.cos(angle), 0.07 * Math.sin(angle), 0.74 * Math.cos(angle), 0.74 * Math.sin(angle), 0.17, WARM_WHITE);
+      for (side = -1; side <= 1; side += 2)
+        drawCapsule(ctx, x, y, x + reach * Math.cos(angle + side * 0.80), y + reach * Math.sin(angle + side * 0.80), 0.15, WARM_WHITE);
+    }
+  }
+
+  function twistFunnelBase(ctx, r, art, time, heat)
+  {
+    let centres;
+    let widths;
+    let heights;
+    let amplitudes;
+    let sway;
+    let i;
+    let top;
+    let bottom;
+    let next_x;
+    let base_width;
+
+    ctx.scale(r, r);
+    centres = [-0.34, 0.03, 0.32];
+    widths = [1.43, 0.95, 0.56];
+    heights = [0.44, 0.40, 0.34];
+    amplitudes = [0.04, 0.11, 0.18];
+    sway = [];
+    for (i = 0; i < 3; i += 1)
+      sway.push(amplitudes[i] * heat * Math.sin(TAU * 1.2 * time - i * 35 * Math.PI / 180));
+    sway.push(sway[2] * 1.25);
+    bottom = centres[2] + heights[2] / 2;
+    ctx.beginPath();
+    ctx.moveTo(sway[3] - 0.10, bottom - 0.04);
+    ctx.quadraticCurveTo(sway[3] - 0.04, 0.66, 0.21 + sway[3] * 0.6, 0.74);
+    ctx.quadraticCurveTo(sway[3] + 0.06, 0.62, sway[3] + 0.10, bottom - 0.04);
+    ctx.fillStyle = "#65449D";
+    ctx.fill();
+    for (i = 0; i < 3; i += 1)
+    {
+      top = centres[i] - heights[i] / 2;
+      bottom = centres[i] + heights[i] / 2;
+      next_x = sway[i + 1];
+      base_width = i < 2 ? widths[i + 1] * 0.8 : 0.22;
+      fillPolygon(ctx, [[sway[i] - widths[i] / 2, top], [sway[i] + widths[i] / 2, top], [next_x + base_width / 2, bottom], [next_x - base_width / 2, bottom]], "#65449D");
+      ctx.beginPath();
+      ctx.roundRect(sway[i] - widths[i] / 2, top, widths[i], 0.14, 0.07);
+      ctx.fillStyle = "#A7EFDF";
+      ctx.fill();
+    }
+  }
+
+  function rainPearlBase(ctx, r, art, time, heat)
+  {
+    let fall;
+    let squash;
+    let bottom;
+
+    ctx.scale(r, r);
+    fall = heatPulse(time, heat, 1);
+    squash = Math.max(0, (fall - 0.7) / 0.3);
+    bottom = 0.46 + 0.22 * fall;
+    ctx.save();
+    ctx.translate(0, bottom);
+    ctx.scale(1 + 0.20 * squash, 1 - 0.32 * squash);
+    ctx.translate(0, -0.46);
+    ctx.beginPath();
+    ctx.moveTo(0, -0.75);
+    ctx.bezierCurveTo(0.10, -0.52, 0.42, -0.30, 0.42, 0.04);
+    ctx.arc(0, 0.04, 0.42, 0, Math.PI);
+    ctx.bezierCurveTo(-0.42, -0.30, -0.10, -0.52, 0, -0.75);
+    ctx.fillStyle = "#61DEFF";
+    ctx.fill();
+    ctx.restore();
+    fillOval(ctx, 0, 0.58, 0.365 + 0.225 * squash, 0.075, "#B1ECFF");
+  }
+
+  function sleevePoint(edge, u)
+  {
+    return ([edge[0][0] + (edge[1][0] - edge[0][0]) * u, edge[0][1] + (edge[1][1] - edge[0][1]) * u]);
+  }
+
+  function windSockBase(ctx, r, art, time, heat)
+  {
+    let tail_y;
+    let top;
+    let bottom;
+    let band;
+    let start;
+
+    ctx.scale(r, r);
+    tail_y = 0.20 - 0.63 * heatPulse(time, heat, 1);
+    top = [[-0.49, -0.48], [0.74, tail_y - 0.08]];
+    bottom = [[-0.49, 0.06], [0.74, tail_y + 0.08]];
+    drawCapsule(ctx, -0.55, -0.48, -0.55, 0.70, 0.12, art.outline);
+    fillPolygon(ctx, [top[0], top[1], bottom[1], bottom[0]], "#ED593C");
+    for (band = 0; band < 2; band += 1)
+    {
+      start = 0.22 + band * 0.40;
+      fillPolygon(ctx, [sleevePoint(top, start), sleevePoint(top, start + 0.20), sleevePoint(bottom, start + 0.20), sleevePoint(bottom, start)], WARM_WHITE);
+    }
+  }
+
+  function feltSeam(ctx, side, bow)
+  {
+    ctx.beginPath();
+    ctx.moveTo(side * 0.69, -0.81);
+    ctx.quadraticCurveTo(side * (2 * (0.33 - bow) - 0.69), 0, side * 0.69, 0.81);
+    ctx.stroke();
+  }
+
+  function feltServeBase(ctx, r, art, time, heat)
+  {
+    ctx.scale(r, r);
+    ctx.strokeStyle = WARM_WHITE;
+    ctx.lineWidth = 0.20;
+    ctx.lineCap = "round";
+    feltSeam(ctx, -1, 0.16 * heatPulse(time, heat, 1));
+    feltSeam(ctx, 1, 0.16 * heatPulse(time - 0.5, heat, 1));
+  }
+
+  function eightSpotBase(ctx, r, art, time, heat)
+  {
+    ctx.scale(r, r);
+    ctx.rotate(16 * Math.PI / 180 * heat * Math.sin(TAU * 1.4 * time));
+    fillCircle(ctx, 0, 0, 0.60, WARM_WHITE);
+    fillCircle(ctx, 0, -0.18, 0.22, art.outline);
+    fillCircle(ctx, 0, 0.17, 0.27, art.outline);
+    fillCircle(ctx, 0, -0.18, 0.10, WARM_WHITE);
+    fillCircle(ctx, 0, 0.17, 0.13, WARM_WHITE);
+  }
+
+  function shuttleFeather(ctx, art, tip_x, tip_y, splay)
+  {
+    ctx.save();
+    ctx.translate(0, 0.23);
+    ctx.rotate(splay);
+    drawCapsule(ctx, 0, 0, tip_x, tip_y - 0.23, 0.34, art.outline);
+    drawCapsule(ctx, 0, 0, tip_x, tip_y - 0.23, 0.26, WARM_WHITE);
+    ctx.restore();
+  }
+
+  function corkShuttleBase(ctx, r, art, time, heat)
+  {
+    let splay;
+
+    ctx.scale(r, r);
+    ctx.rotate(18 * Math.PI / 180);
+    splay = 14 * Math.PI / 180 * heatPulse(time, heat, 1);
+    shuttleFeather(ctx, art, -0.52, -0.53, -splay);
+    shuttleFeather(ctx, art, 0.52, -0.53, splay);
+    shuttleFeather(ctx, art, 0, -0.73, 0);
+    fillOval(ctx, 0, 0.32, 0.28, 0.225, "#E3A253");
+  }
+
+  function scrumLaceBase(ctx, r, art, time, heat)
+  {
+    let cinch;
+    let length;
+    let side;
+    let i;
+
+    ctx.scale(r, r);
+    ctx.rotate(-32 * Math.PI / 180);
+    cinch = heatPulse(time, heat, 1);
+    ctx.beginPath();
+    ctx.moveTo(-0.80, 0);
+    ctx.quadraticCurveTo(0, -1.04, 0.80, 0);
+    ctx.quadraticCurveTo(0, 1.04, -0.80, 0);
+    ctx.fillStyle = "#B95632";
+    ctx.fill();
+    drawCapsule(ctx, -0.45, 0, 0.45, 0, 0.14, WARM_WHITE);
+    for (i = -1; i <= 1; i += 1)
+    {
+      length = i === 0 ? 0.41 - 0.15 * cinch : 0.41;
+      drawCapsule(ctx, 0.26 * i, -length / 2 + 0.085, 0.26 * i, length / 2 - 0.085, 0.17, WARM_WHITE);
+    }
+    if (cinch <= 0.05)
+      return;
+    ctx.strokeStyle = art.outline;
+    ctx.lineWidth = 0.06;
+    for (side = -1; side <= 1; side += 2)
+    {
+      ctx.beginPath();
+      ctx.arc(side * 0.24, 0, 0.12, side > 0 ? Math.PI - cinch : -cinch, side > 0 ? Math.PI + cinch : cinch);
+      ctx.stroke();
+    }
+  }
+
+  function beachPanelCurve(ctx, pole, angle, reverse)
+  {
+    let end_x;
+    let end_y;
+    let control_x;
+    let control_y;
+
+    end_x = 1.12 * Math.cos(angle);
+    end_y = 1.12 * Math.sin(angle);
+    control_x = (pole[0] + end_x) / 2 - 0.27 * Math.sin(angle);
+    control_y = (pole[1] + end_y) / 2 + 0.27 * Math.cos(angle);
+    if (reverse)
+      ctx.quadraticCurveTo(control_x, control_y, pole[0], pole[1]);
+    else
+      ctx.quadraticCurveTo(control_x, control_y, end_x, end_y);
+  }
+
+  function beachPanelsBase(ctx, r, art, time, heat)
+  {
+    let colors;
+    let pole;
+    let turn;
+    let angle;
+    let next;
+    let i;
+
+    ctx.scale(r, r);
+    colors = ["#FFCA45", "#F05E63", "#52D6C0", "#FFF2C5", "#5283D9"];
+    pole = [-0.23 + 0.18 * heat * Math.sin(TAU * time / 1.2), -0.37];
+    turn = 0.65 * heatPulse(time, heat, 1.2);
+    for (i = 0; i < 5; i += 1)
+    {
+      angle = turn + TAU * i / 5;
+      next = turn + TAU * (i + 1) / 5;
+      ctx.beginPath();
+      ctx.moveTo(pole[0], pole[1]);
+      beachPanelCurve(ctx, pole, angle, false);
+      ctx.arc(0, 0, 1.12, angle, next);
+      beachPanelCurve(ctx, pole, next, true);
+      ctx.closePath();
+      ctx.fillStyle = colors[i];
+      ctx.fill();
+    }
+    fillCircle(ctx, pole[0], pole[1], 0.18, WARM_WHITE);
+  }
+
   const PAINTERS = {
     ringPlanet: { base: ringPlanetBase },
     finRocket: { base: finRocketBase },
@@ -1185,6 +1465,16 @@
     foxMask: { base: foxMaskBase, worldUpright: true },
     penguinBib: { base: penguinBibBase, worldUpright: true },
     lionMane: { base: lionManeBase, worldUpright: true },
+    rainbowArch: { base: rainbowArchBase },
+    frostBranch: { base: frostBranchBase },
+    twistFunnel: { base: twistFunnelBase },
+    rainPearl: { base: rainPearlBase },
+    windSock: { base: windSockBase },
+    feltServe: { base: feltServeBase },
+    eightSpot: { base: eightSpotBase },
+    corkShuttle: { base: corkShuttleBase },
+    scrumLace: { base: scrumLaceBase },
+    beachPanels: { base: beachPanelsBase },
     classic: { base: classicBase }, inverted: { base: invertedBase }, watermelon: { base: watermelonBase },
     magma: { base: magmaBase, glow: magmaGlow }, toxic: { base: toxicBase, glow: toxicGlow },
     bloodMoon: { base: bloodMoonBase }, zebra: { base: zebraBase }, earth: { base: earthBase },

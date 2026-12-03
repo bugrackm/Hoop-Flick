@@ -32,7 +32,7 @@ The first launch opens a short lesson: a ghost hand shows the pull, you score on
 - **Bank shots:** bounce the ball off a wall for double points.
 - **Timed shots:** later in a run some hoops come with a countdown.
 - **Daily missions:** three new missions every day, with coin rewards and a bonus for finishing all three.
-- **Collectibles:** coins in the world, 34 shop balls and 6 challenge balls you can only earn by completing their tasks.
+- **Collectibles:** coins in the world, 44 shop balls and 6 challenge balls you can only earn by completing their tasks.
 - **Five hand-drawn themes:** School Gym, Beach, Arcade, Skyline and Notebook. Each has its own walls, background and sound, in light and dark mode.
 - **Achievements and stats:** milestones with coin rewards, a profile with lifetime statistics, and local high scores.
 - **Promo codes:** enter a code in **Settings** for a one-time reward on your device.

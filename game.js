@@ -372,7 +372,17 @@
       frogCroak: 150,
       foxMask: 125,
       penguinBib: 125,
-      lionMane: 175
+      lionMane: 175,
+      rainbowArch: 125,
+      frostBranch: 150,
+      twistFunnel: 200,
+      rainPearl: 100,
+      windSock: 175,
+      feltServe: 100,
+      eightSpot: 125,
+      corkShuttle: 150,
+      scrumLace: 150,
+      beachPanels: 200
     }),
     theme: Object.freeze({
       gym: 0,
@@ -427,7 +437,17 @@
     "frogCroak",
     "foxMask",
     "penguinBib",
-    "lionMane"
+    "lionMane",
+    "rainbowArch",
+    "frostBranch",
+    "twistFunnel",
+    "rainPearl",
+    "windSock",
+    "feltServe",
+    "eightSpot",
+    "corkShuttle",
+    "scrumLace",
+    "beachPanels"
   ]);
   const THEME_DISPLAY_ORDER = Object.freeze([
     "gym",
@@ -697,6 +717,32 @@
       gravityModifier: -75,
       shrinkRate: 9,
       trailInterval: 0.051,
+      comboThreshold: 3
+    },
+    cloudLift: {
+      perfectStyle: "halo",
+      perfectFlameShape: "frost",
+      perfectFlameColors: ["#FFF8DB", "#7ACDF4", "#7264BC"],
+      trailColors: ["#9CDDFC", "#B097DD", "#FFE390"],
+      perfectFlameIntensity: .94,
+      perfectFlameSize: 22,
+      perfectFlameLifetime: 0.36,
+      gravityModifier: -110,
+      shrinkRate: 9,
+      trailInterval: 0.050,
+      comboThreshold: 3
+    },
+    matchPoint: {
+      perfectStyle: "digitalRings",
+      perfectFlameShape: "energy",
+      perfectFlameColors: ["#F7FFC5", "#9AE147", "#168C91"],
+      trailColors: ["#B6EB49", "#3FB2A1", "#FFF078"],
+      perfectFlameIntensity: 1.04,
+      perfectFlameSize: 20,
+      perfectFlameLifetime: 0.30,
+      gravityModifier: 40,
+      shrinkRate: 14,
+      trailInterval: 0.044,
       comboThreshold: 3
     }
   };
@@ -1415,6 +1461,136 @@
       },
       colors: { light: "#FFE68F", mid: "#F7B532", dark: "#BC6929", seam: "#4A2B30", outline: "#4A2B30" }
     },
+    rainbowArch: {
+      id: "rainbowArch",
+      sound: { family: "cosmic", pitch: 1.39, tone: 0.57 },
+      nameKey: "rainbowArchBall",
+      descriptionKey: "rainbowArchDescription",
+      effectPreset: "cloudLift",
+      assetPath: "",
+      art: {
+        id: "rainbowArch", body: "#72BFEF", shadow: "#3D82BD", rim: "#CAFBFF",
+        outline: "#233652", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#CAFBFF", mid: "#72BFEF", dark: "#3D82BD", seam: "#233652", outline: "#233652" }
+    },
+    frostBranch: {
+      id: "frostBranch",
+      sound: { family: "glass", pitch: 0.86, tone: 0.12 },
+      nameKey: "frostBranchBall",
+      descriptionKey: "frostBranchDescription",
+      effectPreset: "cloudLift",
+      assetPath: "",
+      art: {
+        id: "frostBranch", body: "#447ACF", shadow: "#365398", rim: "#D3F8FF",
+        outline: "#213450", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#D3F8FF", mid: "#447ACF", dark: "#365398", seam: "#213450", outline: "#213450" }
+    },
+    twistFunnel: {
+      id: "twistFunnel",
+      sound: { family: "cosmic", pitch: 0.97, tone: -0.85 },
+      nameKey: "twistFunnelBall",
+      descriptionKey: "twistFunnelDescription",
+      effectPreset: "cloudLift",
+      assetPath: "",
+      art: {
+        id: "twistFunnel", body: "#B9A6E9", shadow: "#806CBA", rim: "#F3DEFF",
+        outline: "#3C2D58", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#F3DEFF", mid: "#B9A6E9", dark: "#806CBA", seam: "#3C2D58", outline: "#3C2D58" }
+    },
+    rainPearl: {
+      id: "rainPearl",
+      sound: { family: "jelly", pitch: 1.17, tone: -0.38 },
+      nameKey: "rainPearlBall",
+      descriptionKey: "rainPearlDescription",
+      effectPreset: "cloudLift",
+      assetPath: "",
+      art: {
+        id: "rainPearl", body: "#323D80", shadow: "#222959", rim: "#AAC4FF",
+        outline: "#1C203C", outlineWidth: 0.17, highlightAlpha: 0.18, darkBody: true
+      },
+      colors: { light: "#AAC4FF", mid: "#323D80", dark: "#222959", seam: "#1C203C", outline: "#1C203C" }
+    },
+    windSock: {
+      id: "windSock",
+      sound: { family: "paper", pitch: 1.35, tone: 0.62 },
+      nameKey: "windSockBall",
+      descriptionKey: "windSockDescription",
+      effectPreset: "cloudLift",
+      assetPath: "",
+      art: {
+        id: "windSock", body: "#A6EBF6", shadow: "#64B2CC", rim: "#EFFFD4",
+        outline: "#244554", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#EFFFD4", mid: "#A6EBF6", dark: "#64B2CC", seam: "#244554", outline: "#244554" }
+    },
+    feltServe: {
+      id: "feltServe",
+      sound: { family: "rubber", pitch: 1.40, tone: 0.70 },
+      nameKey: "feltServeBall",
+      descriptionKey: "feltServeDescription",
+      effectPreset: "matchPoint",
+      assetPath: "",
+      art: {
+        id: "feltServe", body: "#B5E72F", shadow: "#70A32F", rim: "#F4FF9D",
+        outline: "#344525", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#F4FF9D", mid: "#B5E72F", dark: "#70A32F", seam: "#344525", outline: "#344525" }
+    },
+    eightSpot: {
+      id: "eightSpot",
+      sound: { family: "stone", pitch: 1.24, tone: 0.76 },
+      nameKey: "eightSpotBall",
+      descriptionKey: "eightSpotDescription",
+      effectPreset: "matchPoint",
+      assetPath: "",
+      art: {
+        id: "eightSpot", body: "#302B43", shadow: "#17172C", rim: "#A59BBC",
+        outline: "#171524", outlineWidth: 0.17, highlightAlpha: 0.18, darkBody: true
+      },
+      colors: { light: "#A59BBC", mid: "#302B43", dark: "#17172C", seam: "#171524", outline: "#171524" }
+    },
+    corkShuttle: {
+      id: "corkShuttle",
+      sound: { family: "paper", pitch: 0.97, tone: 0.89 },
+      nameKey: "corkShuttleBall",
+      descriptionKey: "corkShuttleDescription",
+      effectPreset: "matchPoint",
+      assetPath: "",
+      art: {
+        id: "corkShuttle", body: "#51ABAD", shadow: "#317787", rim: "#C5F8D9",
+        outline: "#1B3E52", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#C5F8D9", mid: "#51ABAD", dark: "#317787", seam: "#1B3E52", outline: "#1B3E52" }
+    },
+    scrumLace: {
+      id: "scrumLace",
+      sound: { family: "rubber", pitch: 1.26, tone: -0.04 },
+      nameKey: "scrumLaceBall",
+      descriptionKey: "scrumLaceDescription",
+      effectPreset: "matchPoint",
+      assetPath: "",
+      art: {
+        id: "scrumLace", body: "#80CDC4", shadow: "#488B92", rim: "#D6F7CC",
+        outline: "#2B3E45", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#D6F7CC", mid: "#80CDC4", dark: "#488B92", seam: "#2B3E45", outline: "#2B3E45" }
+    },
+    beachPanels: {
+      id: "beachPanels",
+      sound: { family: "rubber", pitch: 1.36, tone: -0.95 },
+      nameKey: "beachPanelsBall",
+      descriptionKey: "beachPanelsDescription",
+      effectPreset: "matchPoint",
+      assetPath: "",
+      art: {
+        id: "beachPanels", body: "#FFCB45", shadow: "#CD7D3F", rim: "#FFF3B5",
+        outline: "#4A3149", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#FFF3B5", mid: "#FFCB45", dark: "#CD7D3F", seam: "#4A3149", outline: "#4A3149" }
+    },
     // Challenge balls: never sold, unlocked only through BALL_CHALLENGES.
     crystal: {
       id: "crystal",
@@ -2130,6 +2306,26 @@
       penguinBibDescription: "Turuncu gagasını açıp selam verir.",
       lionManeBall: "Aslan",
       lionManeDescription: "Kükreyince yelesi dalga dalga kabarır.",
+      rainbowArchBall: "Gökkuşağı",
+      rainbowArchDescription: "Üç renk birden göğün üstüne yay çiziyor.",
+      frostBranchBall: "Kar Tanesi",
+      frostBranchDescription: "Buzun altı kolu birden filizlenir.",
+      twistFunnelBall: "Hortum",
+      twistFunnelDescription: "Geniş ağzı dönerken ince ucu kıvrılır.",
+      rainPearlBall: "Damla",
+      rainPearlDescription: "Tek damla küçük bir gölcüğe düşer.",
+      windSockBall: "Esinti",
+      windSockDescription: "Şeritli tulum rüzgârla doğrulur.",
+      feltServeBall: "Tenis Topu",
+      feltServeDescription: "İki beyaz dikiş yeşil keçeyi sarar.",
+      eightSpotBall: "Sekizli",
+      eightSpotDescription: "Beyaz beneğin içinde koca bir sekiz döner.",
+      corkShuttleBall: "Tüylü Top",
+      corkShuttleDescription: "Üç beyaz tüy mantar başın üstünde açılır.",
+      scrumLaceBall: "Ragbi Topu",
+      scrumLaceDescription: "Üç bağ kızıl deriyi bir arada tutar.",
+      beachPanelsBall: "Plaj Topu",
+      beachPanelsDescription: "Renkli dilimler beyaz tıpanın çevresinde döner.",
       classicBall: "Klasik Turuncu",
       invertedBall: "Karanlık Ters",
       neonBall: "Siber Neon",
@@ -2400,6 +2596,26 @@
       penguinBibDescription: "A penguin opens its orange beak to say hello.",
       lionManeBall: "Lion",
       lionManeDescription: "A roar ripples through a shaggy mane.",
+      rainbowArchBall: "Rainbow",
+      rainbowArchDescription: "Three bands of colour arch across the sky.",
+      frostBranchBall: "Snowflake",
+      frostBranchDescription: "Six icy branches sprout at once.",
+      twistFunnelBall: "Twister",
+      twistFunnelDescription: "A wide funnel twists down to a crooked tip.",
+      rainPearlBall: "Raindrop",
+      rainPearlDescription: "One fat drop lands in a little pool.",
+      windSockBall: "Windsock",
+      windSockDescription: "A gust lifts a striped windsock.",
+      feltServeBall: "Tennis Ball",
+      feltServeDescription: "Two white seams hug the green felt.",
+      eightSpotBall: "Eight Ball",
+      eightSpotDescription: "A bold eight rolls in its white spot.",
+      corkShuttleBall: "Shuttlecock",
+      corkShuttleDescription: "Three white feathers fan out above a cork tip.",
+      scrumLaceBall: "Rugby Ball",
+      scrumLaceDescription: "Three laces pull the red leather tight.",
+      beachPanelsBall: "Beach Ball",
+      beachPanelsDescription: "Bright panels roll around a white valve.",
       classicBall: "Classic Orange",
       invertedBall: "Dark Inverted",
       neonBall: "Neon",
