@@ -660,7 +660,7 @@ test('every theme has a sound voice and the gym voice is the original marimba', 
   ]);
 });
 
-test('the rooftop chain jingle plays on scores only', () => {
+test('the rooftop chain net jingles on net hits and scores', () => {
   const g = loadGame();
   const jingles = JSON.parse(g.evaluate(`
     let count = 0;
@@ -680,7 +680,7 @@ test('the rooftop chain jingle plays on scores only', () => {
     }
     JSON.stringify(result);
   `));
-  assert.deepEqual(jingles, { gym: [0, 0], sunset: [0, 0], neon: [0, 0], rooftop: [0, 1], minimal: [0, 0] });
+  assert.deepEqual(jingles, { gym: [0, 0], sunset: [0, 0], neon: [0, 0], rooftop: [1, 2], minimal: [0, 0] });
 });
 
 test('the gym rim, thump and score cues are unchanged by the theme voices', () => {

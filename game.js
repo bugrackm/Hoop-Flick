@@ -7178,6 +7178,9 @@
       if (recipe.jitter)
         rim_jitter = Math.random() * recipe.jitter;
       playBallImpactSound(name, recipe.layers, ball_sound, voice, strength, rim_jitter);
+      // The chain net is the hoop's material, so a net hit on it rattles whatever the ball.
+      if (name === "net" && voice.chainNet)
+        playChainJingle(0.006 + strength * 0.012, 0);
     } else if (name === "score") {
       // One scoring cue: soft drop into the net, then rising marimba notes.
       // Normal: two notes. Perfect: three-note arpeggio, a semitone higher per streak step,

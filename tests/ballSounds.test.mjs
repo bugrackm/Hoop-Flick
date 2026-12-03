@@ -118,12 +118,12 @@ test('Classic preserves the original rim and wall primitive calls', () =>
     ]);
 });
 
-test('a Rooftop net impact sends one cue and plays only the selected family', () =>
+test('a net impact sends one cue and plays only the selected family', () =>
 {
     const game = loadSoundGame();
 
     game.evaluate(`
-        selectedThemeId = "rooftop";
+        selectedThemeId = "gym";
         selectedBallSkinId = "ghost";
         simulationTime = 1;
         onBallImpact(0, -1, (IMPACT_FEEDBACK_MIN_SPEED + IMPACT_FEEDBACK_FULL_SPEED) / 2, "net");
