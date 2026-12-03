@@ -207,3 +207,39 @@ test('bought shop balls and unknown ids are never marked new', () => {
   const normalized = JSON.parse(game.evaluate('JSON.stringify(normalizeAchievementState({ newBallIds: ["zebra", "galaxy", "nope", 3, "crystal"] }).newBallIds)'));
   assert.deepEqual(normalized, ['crystal', 'galaxy'], 'challenge ids only, in shop order');
 });
+
+test('Every Court preserves a pending or already paid five-court medal across reloads', async () =>
+{
+  let paid;
+  let save;
+  let storage;
+  let game;
+  let reload;
+  let id;
+
+  id = 'theme_collection_all';
+  for (paid of [false, true])
+  {
+    save = JSON.parse(loadGame().evaluate('JSON.stringify(makeSaveObject())'));
+    save.ownedThemes = ['gym', 'sunset', 'neon', 'rooftop', 'minimal'];
+    save.coins = 310;
+    save.achievements.unlockedIds = [id];
+    save.achievements.claimedIds = paid ? [id] : [];
+    storage = new Map([['hoop-flick-save-v4', JSON.stringify(save)]]);
+    for (reload = 0; reload < 2; reload += 1)
+    {
+      game = loadGame({ storage });
+      game.evaluate('applyMigratedSave(migrateSaveData(readLocalSaveRecord().save, true))');
+      game.evaluate('gameBooted = true; persistenceReady = true; muted = true');
+      game.evaluate('evaluateAchievements({ metrics: ["themeCollection"], announce: false, persist: false })');
+      assert.equal(game.evaluate('ownedThemes.size'), 5);
+      assert.ok(game.evaluate('ACHIEVEMENT_BY_ID.theme_collection_all.target') > 5);
+      assert.equal(game.evaluate('achievementState.unlockedIds.includes("theme_collection_all")'), true);
+      assert.equal(game.evaluate('achievementState.claimedIds.includes("theme_collection_all")'), paid || reload > 0);
+      assert.equal(game.evaluate('claimAchievementReward("theme_collection_all")'), !paid && reload === 0);
+      assert.equal(game.evaluate('claimAchievementReward("theme_collection_all")'), false);
+      assert.equal(game.evaluate('coins'), paid ? 310 : 410);
+      await game.evaluate('drainSaveQueue()');
+    }
+  }
+});

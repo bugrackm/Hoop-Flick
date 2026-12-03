@@ -680,7 +680,8 @@ test('the rooftop chain net jingles on net hits and scores', () => {
     }
     JSON.stringify(result);
   `));
-  assert.deepEqual(jingles, { gym: [0, 0], sunset: [0, 0], neon: [0, 0], rooftop: [1, 2], minimal: [0, 0] });
+  for (const [id, counts] of Object.entries(jingles))
+    assert.deepEqual(counts, id === 'rooftop' ? [1, 2] : [0, 0], id);
 });
 
 test('the gym rim, thump and score cues are unchanged by the theme voices', () => {

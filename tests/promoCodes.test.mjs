@@ -214,7 +214,7 @@ test("cosmetic rewards unlock collections and ignore unknown or already-owned ID
     game = setupRedemption({
         coins: 0,
         ballSkins: ["neon", "gold", "zebra", "sun", "classic", "unknown", "constructor"],
-        themes: ["neon", "sunset", "rooftop", "minimal", "unknown"]
+        themes: ["neon", "sunset", "rooftop", "minimal", "unknown", "gym", "neon"]
     });
     result = await redeem(game);
     assert.equal(result.status, "ok");
@@ -223,6 +223,23 @@ test("cosmetic rewards unlock collections and ignore unknown or already-owned ID
     assert.equal(game.evaluate("ownedBallSkins.size"), 5);
     assert.equal(game.evaluate("ownedThemes.size"), 5);
     assert.equal(game.evaluate('achievementState.unlockedIds.includes("ball_collection_5")'), true);
+    assert.equal(game.evaluate('achievementState.unlockedIds.includes("theme_collection_all")'), false);
+});
+
+test("granting every registered non-default theme unlocks Every Court", async () =>
+{
+    let ids;
+    let game;
+    let result;
+
+    ids = Array.from(loadGame().evaluate("Object.keys(THEMES)"));
+    ids.splice(ids.indexOf("gym"), 1);
+    game = setupRedemption({ coins: 0, themes: ids });
+    result = await redeem(game);
+    assert.equal(result.status, "ok");
+    assert.deepEqual(Array.from(result.reward.themes), ids);
+    assert.equal(game.evaluate("ownedThemes.size"), ids.length + 1);
+    assert.equal(game.evaluate("ACHIEVEMENT_BY_ID.theme_collection_all.target"), ids.length + 1);
     assert.equal(game.evaluate('achievementState.unlockedIds.includes("theme_collection_all")'), true);
 });
 

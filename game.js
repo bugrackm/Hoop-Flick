@@ -359,6 +359,9 @@
       neon: 500,
       rooftop: 250,
       minimal: 450,
+      snowPass: 200,
+      pipeReef: 300,
+      spaceDock: 450,
     })
   });
 
@@ -369,7 +372,10 @@
     sunset: Object.freeze({ root: 440, wave: "sine", waveGain: 1, decay: 0.48, partial: 3, bend: 0, click: 0.6, rim: 370, rimRing: 0.08, thump: 0.92, chainNet: false }),
     neon: Object.freeze({ root: 523.25, wave: "square", waveGain: 0.3, decay: 0.16, partial: 0, bend: 1.02, click: 0.4, rim: 440, rimRing: 0.05, thump: 1.08, chainNet: false }),
     rooftop: Object.freeze({ root: 587.33, wave: "triangle", waveGain: 0.85, decay: 0.26, partial: 5, bend: 0, click: 1.2, rim: 500, rimRing: 0.16, thump: 0.86, chainNet: true }),
-    minimal: Object.freeze({ root: 659.25, wave: "sine", waveGain: 0.9, decay: 0.6, partial: 0, bend: 0, click: 0.3, rim: 420, rimRing: 0.05, thump: 1, chainNet: false })
+    minimal: Object.freeze({ root: 659.25, wave: "sine", waveGain: 0.9, decay: 0.6, partial: 0, bend: 0, click: 0.3, rim: 420, rimRing: 0.05, thump: 1, chainNet: false }),
+    snowPass: Object.freeze({ root: 392.00, wave: "sine", waveGain: 0.85, decay: 0.12, partial: 2, bend: 0.97, click: 0.16, rim: 325, rimRing: 0.033, thump: 0.88, chainNet: false }),
+    pipeReef: Object.freeze({ root: 277.18, wave: "sine", waveGain: 0.94, decay: 0.18, partial: 0, bend: 0.84, click: 0.12, rim: 280, rimRing: 0.038, thump: 0.82, chainNet: false }),
+    spaceDock: Object.freeze({ root: 246.94, wave: "triangle", waveGain: 0.83, decay: 0.15, partial: 2, bend: 0.93, click: 0.22, rim: 250, rimRing: 0.046, thump: 0.77, chainNet: false })
   });
 
   const BALL_SKIN_DISPLAY_ORDER = Object.freeze([
@@ -393,7 +399,10 @@
     "sunset",
     "rooftop",
     "minimal",
-    "neon"
+    "neon",
+    "snowPass",
+    "pipeReef",
+    "spaceDock"
   ]);
 
   const BALL_EFFECT_PRESETS = {
@@ -1184,6 +1193,54 @@
   const MISSION_REWARDS = Object.freeze([15, 25, 40]);
   const MISSION_BONUS_REWARD = 30;
   const MISSIONS_PER_DAY = 3;
+  const COURT_SCENES = globalThis.HoopFlickShared.COURT_SCENES;
+
+  function courtAlpha(color, alpha)
+  {
+    let rgb;
+
+    rgb = parseHexColor(color);
+    return (`rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`);
+  }
+
+  function courtColors(scene, hoop, aim, dark)
+  {
+    let foreground;
+    let hot;
+    let motion;
+
+    foreground = aim[0];
+    hot = aim[1];
+    motion = aim[2];
+    return ({
+      backgroundTop: scene.sky[0], backgroundBottom: scene.sky[2],
+      backgroundAccent: courtAlpha(scene.accent, dark ? 0.08 : 0.10),
+      geometryLine: courtAlpha(scene.wallLight, dark ? 0.16 : 0.18),
+      geometryGlow: courtAlpha(scene.accent, 0), ink: foreground, ambient: scene.sky[1],
+      wallFill: scene.wall, wallEdge: scene.ink, trajectory: courtAlpha(foreground, dark ? 0.90 : 0.82),
+      trajectoryHot: hot, shotRing: courtAlpha(hot, dark ? 0.95 : 0.90),
+      hint: courtAlpha(foreground, dark ? 0.55 : 0.48), hintStrong: courtAlpha(foreground, dark ? 0.90 : 0.85),
+      hoopShadow: hoop.shadow, boardShadow: hoop.shadow, boardFill: hoop.post, boardStroke: hoop.ink,
+      netFill: courtAlpha(hoop.net, dark ? 0.10 : 0.14), netEdge: courtAlpha(hoop.netShade, dark ? 0.65 : 0.55),
+      netOutline: courtAlpha(hoop.ink, dark ? 0.68 : 0.60), netLine: courtAlpha(hoop.net, dark ? 0.90 : 0.88),
+      netFront: hoop.net, rimInner: courtAlpha(hoop.rimLight, dark ? 0.46 : 0.44),
+      rimShadow: hoop.rimDark, rim: hoop.rim, rimHighlight: hoop.rimLight,
+      motionPath: courtAlpha(motion, dark ? 0.86 : 0.82)
+    });
+  }
+
+  function courtPalettes(scene, hoop_art, light_aim, dark_aim)
+  {
+    return ({
+      motif: scene.motif,
+      hoopArt: Object.freeze(hoop_art),
+      colors: {
+        light: courtColors(scene.light, hoop_art.light, light_aim, false),
+        dark: courtColors(scene.dark, hoop_art.dark, dark_aim, true)
+      }
+    });
+  }
+
   const THEMES = {
     gym: {
       id: "gym",
@@ -1546,6 +1603,33 @@
           motionPath: "rgba(190, 196, 200, 0.6)"
         }
       }
+    },
+    snowPass: {
+      id: "snowPass",
+      nameKey: "themeSnowPass",
+      bgStyle: "snowPass",
+      ...courtPalettes(COURT_SCENES.snowPass, {
+        light: Object.freeze({ rim: "#B63448", rimDark: "#792F42", rimLight: "#FFA980", ink: "#362636", net: "#FFF9E8", netShade: "#94ADC8", post: "#42678E", shadow: courtAlpha("#362636", 0.14) }),
+        dark: Object.freeze({ rim: "#FF926F", rimDark: "#A64C57", rimLight: "#FFDC9B", ink: "#2D2036", net: "#FFF5DC", netShade: "#8DA7CA", post: "#88BFDE", shadow: courtAlpha("#2D2036", 0.32) })
+      }, ["#192F4B", "#933046", "#214D6D"], ["#EEF8FF", "#FFCA9A", "#A9E6FF"])
+    },
+    pipeReef: {
+      id: "pipeReef",
+      nameKey: "themePipeReef",
+      bgStyle: "pipeReef",
+      ...courtPalettes(COURT_SCENES.pipeReef, {
+        light: Object.freeze({ rim: "#A12E57", rimDark: "#71274D", rimLight: "#FFA590", ink: "#392336", net: "#FFF5CB", netShade: "#8FB9AE", post: "#347F7E", shadow: courtAlpha("#392336", 0.14) }),
+        dark: Object.freeze({ rim: "#FFA178", rimDark: "#B95256", rimLight: "#FFDA9D", ink: "#292338", net: "#FFF4CC", netShade: "#84ACAE", post: "#83C9BB", shadow: courtAlpha("#292338", 0.32) })
+      }, ["#123F4C", "#8A2347", "#245468"], ["#ECFFF2", "#FFD4AC", "#B5EEFF"])
+    },
+    spaceDock: {
+      id: "spaceDock",
+      nameKey: "themeSpaceDock",
+      bgStyle: "spaceDock",
+      ...courtPalettes(COURT_SCENES.spaceDock, {
+        light: Object.freeze({ rim: "#544497", rimDark: "#3A326F", rimLight: "#B7A7FF", ink: "#27213A", net: "#FFF5CE", netShade: "#A9A4C3", post: "#656382", shadow: courtAlpha("#27213A", 0.14) }),
+        dark: Object.freeze({ rim: "#D7B1FF", rimDark: "#876BA8", rimLight: "#FFF0C8", ink: "#251B35", net: "#FFF4CA", netShade: "#A8A0C1", post: "#AAB9DA", shadow: courtAlpha("#251B35", 0.32) })
+      }, ["#302C50", "#842A51", "#3E4679"], ["#F7EFFF", "#FFD4A5", "#C7E1FF"])
     }
   };
   const ACHIEVEMENTS = Object.freeze([
@@ -1731,6 +1815,9 @@
       themeNeon: "Atari",
       themeRooftop: "Gökdelen",
       themeMinimal: "Defter",
+      themeSnowPass: "Kar Geçidi",
+      themePipeReef: "Mercan Koyu",
+      themeSpaceDock: "Uzay Rıhtımı",
       classicBall: "Klasik Turuncu",
       invertedBall: "Karanlık Ters",
       neonBall: "Siber Neon",
@@ -1957,6 +2044,9 @@
       themeNeon: "Arcade",
       themeRooftop: "Skyline",
       themeMinimal: "Notebook",
+      themeSnowPass: "Snow Pass",
+      themePipeReef: "Pipe Reef",
+      themeSpaceDock: "Space Dock",
       classicBall: "Classic Orange",
       invertedBall: "Dark Inverted",
       neonBall: "Neon",
@@ -5513,6 +5603,20 @@
   }
 
   function renderAmbient(target, colors, top, height) {
+    let scene;
+
+    scene = COURT_SCENES[colors.themeId];
+    if (scene && colors.motif === scene.motif)
+    {
+      target.save();
+      target.translate(0, top);
+      target.fillStyle = colors.backgroundTop;
+      target.fillRect(-AMBIENT_SIDE_MARGIN, 0, WORLD_W + 2 * AMBIENT_SIDE_MARGIN, height);
+      globalThis.HoopFlickShared.paintCourtMotif(target, colors.motif, darkMode ? scene.dark : scene.light, height);
+      target.restore();
+      return;
+    }
+
     const gradient = target.createLinearGradient(0, top, 0, top + height);
     gradient.addColorStop(0, colors.backgroundTop);
     gradient.addColorStop(1, colors.backgroundBottom);

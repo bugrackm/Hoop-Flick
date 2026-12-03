@@ -1,5 +1,5 @@
 import test from 'node:test';
-import { sharedSource } from './helpers/game-harness.mjs';
+import { loadGame, sharedSource } from './helpers/game-harness.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
@@ -65,12 +65,12 @@ function callXBounds(call) {
 
 test('exports the exact theme constants, parallax values and frozen palettes', () => {
   const art = loadThemeArt();
-  assert.deepEqual(Array.from(art.THEME_IDS), ['gym', 'sunset', 'neon', 'rooftop', 'minimal']);
+  assert.deepEqual(Array.from(art.THEME_IDS), ['gym', 'sunset', 'neon', 'rooftop', 'minimal', 'snowPass', 'pipeReef', 'spaceDock']);
   assert.equal(art.WALL_X, 30);
   assert.equal(art.WORLD_W, 420);
   assert.equal(art.FAR_TILE_H, 760);
   assert.equal(art.WALL_TILE_H, 360);
-  const expected = { gym: 0.5, sunset: 0.25, neon: 0.35, rooftop: 0.4, minimal: 0.6 };
+  const expected = { gym: 0.5, sunset: 0.25, neon: 0.35, rooftop: 0.4, minimal: 0.6, snowPass: 0.24, pipeReef: 0.29, spaceDock: 0.18 };
   for (const [id, value] of Object.entries(expected)) assert.equal(art.getParallax(id), value);
   assert.equal(art.getParallax('missing'), 0.5);
   assert.equal(art.getPalette('missing', false).accent, art.getPalette('gym', false).accent);
@@ -127,4 +127,37 @@ test('source contains no random, gradients, blur or filter effects', () => {
   assert.doesNotMatch(source, /create(?:Linear|Radial)Gradient/);
   assert.doesNotMatch(source, /shadowBlur/);
   assert.doesNotMatch(source, /\.filter\s*=/);
+});
+
+test('expanded courts use their screen-fixed motif over a solid ambient fallback', () =>
+{
+  let game;
+  let art;
+  let id;
+  let dark;
+  let calls;
+  let expected;
+  let start;
+
+  art = loadThemeArt();
+  game = loadGame();
+  for (id of art.THEME_IDS.slice(5))
+  {
+    for (dark of [false, true])
+    {
+      game.evaluate(`selectedThemeId = "${id}"; darkMode = ${dark}`);
+      start = game.calls.length;
+      game.evaluate('renderAmbient(ctx, getCanvasTheme(), 95, 746)');
+      calls = game.calls.slice(start);
+      assert.equal(calls.some(([name]) => name.includes('Gradient')), false, id);
+      assert.deepEqual(calls[1], ['translate', 0, 95]);
+      assert.deepEqual(calls[2], ['fillRect', -130, 0, 680, 746]);
+      expected = createRecordingContext();
+      art.paintSky(expected, id, dark, 0, 420, 746);
+      // The motif is the last part of the cached sky, in the same translated frame.
+      calls = calls.slice(3, -1).filter(([name]) => name !== 'save' && name !== 'restore');
+      assert.ok(calls.length > 0, id);
+      assert.deepEqual(expected.__calls.slice(-calls.length), calls);
+    }
+  }
 });
