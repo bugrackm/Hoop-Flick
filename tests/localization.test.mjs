@@ -57,6 +57,8 @@ const achievementNames = {
   daily_login_30: ['Potadan Kopamayan', 'Hoop Devotee'],
   ball_collection_5: ['Top Çantası', 'Ball Bag'],
   ball_collection_10: ['Top Bende', 'Ballin’'],
+  ball_collection_20: ['İkinci Raf', 'Second Shelf'],
+  ball_collection_30: ['Top Dolabı', 'Ball Cabinet'],
   ball_collection_all: ['Tam Kadro', 'Full Rack'],
   double_bounce_basket: ['Çifte Sek', 'Double Bank'],
   theme_collection_all: ['Her Sahada', 'Every Court'],
@@ -99,6 +101,11 @@ test('achievement descriptions preserve streak, wall and login conditions', () =
     assert.equal(tr[`achievementDaily${n}Description`], `${n} gün art arda oyuna gir.`);
     assert.equal(en[`achievementDaily${n}Description`], `Visit the game for ${n} consecutive days.`);
   }
+  for (const n of [20, 30])
+  {
+    assert.equal(tr[`achievementBall${n}Description`], `En az ${n} top görünümüne sahip ol.`);
+    assert.equal(en[`achievementBall${n}Description`], `Own at least ${n} ball styles.`);
+  }
   assert.equal(tr.achievementDoubleBounceDescription, 'Tek atışta duvardan iki kez sektirip basket at.');
   assert.equal(en.achievementDoubleBounceDescription, 'Make a basket after two wall bounces in one shot.');
 });
@@ -111,4 +118,46 @@ test('existing achievement unlocks and claims survive the display rename', () =>
   }))`));
   assert.deepEqual(normalized.unlockedIds, ids);
   assert.deepEqual(normalized.claimedIds, ids);
+});
+
+const shelf_names = [
+  ['Halkalı', 'Ring Planet'], ['Roket', 'Rocket'], ['Çift Kuyruk', 'Comet'],
+  ['Astronot', 'Astronaut'], ['Uçan Daire', 'Saucer'], ['Denizanası', 'Jellyfish'],
+  ['Kaplumbağa', 'Turtle'], ['Palyaço', 'Clownfish'], ['Vatoz', 'Manta Ray'], ['Denizyıldızı', 'Sea Star']
+];
+
+test('new shop balls use the catalogue names and show their descriptions above the purchase copy', () =>
+{
+  let game;
+  let ids;
+  let skin;
+  let name;
+  let description;
+  let index;
+  let locale;
+
+  game = loadGame();
+  game.evaluate('coins = 500; ensureAudio = () => {}; playGameSound = () => {}');
+  ids = JSON.parse(game.evaluate('JSON.stringify(BALL_SKIN_DISPLAY_ORDER.slice(14))'));
+  assert.equal(ids.length, shelf_names.length);
+  for (index = 0; index < ids.length; index += 1)
+  {
+    skin = ids[index];
+    for (const [column, language] of ['tr', 'en'].entries())
+    {
+      locale = JSON.stringify(language);
+      game.evaluate(`language = ${locale}; selectBallSkin("${skin}")`);
+      name = game.evaluate('shopDialogTitle.textContent');
+      description = game.evaluate('shopDialogDescription.textContent');
+      assert.equal(name, shelf_names[index][column], skin);
+      assert.equal(description, game.evaluate(`TRANSLATIONS[${locale}].${skin}Description`));
+      assert.ok(description && description !== skin + 'Description', skin);
+      assert.equal(game.evaluate('shopDialogDescription.hidden'), false);
+      assert.equal(game.evaluate('shopDialogText.textContent'), game.evaluate(`formatPurchaseCopy(ECONOMY_PRICES.ball.${skin}).text`));
+      assert.equal(game.evaluate('shopDialogDetail.textContent'), game.evaluate(`formatPurchaseCopy(ECONOMY_PRICES.ball.${skin}).detail`));
+      game.evaluate('cancelShopDialog()');
+    }
+  }
+  game.evaluate('selectBallSkin("zebra")');
+  assert.equal(game.evaluate('shopDialogDescription.hidden'), true);
 });

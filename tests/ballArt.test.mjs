@@ -58,7 +58,11 @@ test('every ball skin has a supported art definition', () => {
   const shopIds = JSON.parse(game.evaluate('JSON.stringify(BALL_SKIN_DISPLAY_ORDER)'));
   const challengeIds = JSON.parse(game.evaluate('JSON.stringify(CHALLENGE_SKIN_ORDER)'));
   const presets = JSON.parse(game.evaluate('JSON.stringify(BALL_EFFECT_PRESETS)'));
-  assert.equal(Object.keys(skins).length, 20);
+  assert.equal(Object.keys(skins).length, 30);
+  assert.equal(shopIds.length, 24);
+  for (const id of shopIds.slice(14))
+    assert.equal(presets[skins[id].effectPreset].comboThreshold, 3, id);
+  assert.equal(challengeIds.length, 6);
   assert.deepEqual([...shopIds, ...challengeIds].sort(), Object.keys(skins).sort(), 'every skin is listed exactly once');
   for (const [skinId, skin] of Object.entries(skins)) {
     assert.ok(skin.art, `${skinId} needs an art definition`);
@@ -77,7 +81,7 @@ test('all ball art variants draw deterministically without leaking canvas state'
   const rotations = [-0.35, 0.8, 3.1];
 
   for (const skin of Object.values(skins)) {
-    for (const heat of [0, 1]) {
+    for (const heat of [0, 0.5, 1]) {
       for (const flash of [0, 1]) {
         for (const darkBackground of [false, true]) {
           for (let index = 0; index < times.length; index += 1) {
@@ -100,4 +104,55 @@ test('all ball art variants draw deterministically without leaking canvas state'
     }
   }
   assert.deepEqual(context.__forbiddenAssignments, [], 'drawBall must not assign shadowBlur or filter');
+});
+
+const motion_periods = { ringPlanet: 1.4, jellyBell: 0.85 };
+
+test('linked painter geometry stays finite and repeatable through turns and reversals', () =>
+{
+  let game;
+  let art;
+  let renderer;
+  let values;
+  let context;
+  let repeat;
+  let options;
+
+  game = loadGame();
+  renderer = loadBallArtWithRandomGuard();
+  for (const [id, period] of Object.entries(motion_periods))
+  {
+    art = JSON.parse(game.evaluate(`JSON.stringify(BALL_SKINS.${id}.art)`));
+    for (const phase of [0, 0.25, 0.5, 0.75, 1])
+    {
+      for (const rotation of [0, Math.PI / 2, Math.PI])
+      {
+        for (const heat of [0, 0.5, 1])
+        {
+          options = { radius: 16, time: phase * period, rotation, heat };
+          context = createRecordingContext();
+          repeat = createRecordingContext();
+          renderer.drawBall(context, art, options);
+          renderer.drawBall(repeat, art, options);
+          assert.deepEqual(context.__calls, repeat.__calls, id);
+          for (values of context.__calls)
+          {
+            for (const value of values)
+            {
+              if (typeof value === 'number')
+                assert.ok(Number.isFinite(value), id);
+            }
+            if (values[0] === 'ellipse')
+              assert.ok(values[3] >= 0 && values[4] >= 0, id);
+          }
+          assert.equal(context.__depth, 0, id);
+        }
+      }
+    }
+  }
+});
+
+test('ball painters use deterministic flat canvas primitives', () =>
+{
+  assert.doesNotMatch(ballArtSource, /Math\.random\s*\(|create(?:Radial|Linear|Conic)Gradient|shadowBlur|\.filter\s*=/);
 });

@@ -626,7 +626,280 @@
     }
   }
 
+  const WARM_WHITE = "#FFF6DD";
+
+  function heatPulse(time, heat, period)
+  {
+    return (heat * (1 - Math.cos(TAU * time / period)) * 0.5);
+  }
+
+  function fillOval(ctx, x, y, rx, ry, color, angle = 0)
+  {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, angle, 0, TAU);
+    ctx.fill();
+  }
+
+  function fillPolygon(ctx, points, color)
+  {
+    let point;
+
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], points[0][1]);
+    for (point = 1; point < points.length; point += 1)
+      ctx.lineTo(points[point][0], points[point][1]);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function orbitHalf(ctx, height, start)
+  {
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 0.78, height, 0, start, start + Math.PI);
+    ctx.stroke();
+  }
+
+  function ringPlanetBase(ctx, r, art, time, heat)
+  {
+    let tilt;
+    let front;
+    let back;
+
+    ctx.scale(r, r);
+    ctx.rotate(-22 * Math.PI / 180);
+    tilt = 0.27 - 0.54 * heatPulse(time, heat, 1.4);
+    front = 0;
+    back = Math.PI;
+    if (tilt < 0)
+    {
+      front = Math.PI;
+      back = 0;
+    }
+    ctx.strokeStyle = "#FFD14F";
+    ctx.lineWidth = 0.17;
+    ctx.lineCap = "round";
+    if (Math.abs(tilt) > 0.001)
+      orbitHalf(ctx, Math.abs(tilt), back);
+    fillCircle(ctx, 0, 0, 0.48, "#A875FA");
+    if (Math.abs(tilt) > 0.001)
+      orbitHalf(ctx, Math.abs(tilt), front);
+    else
+      drawCapsule(ctx, -0.78, 0, 0.78, 0, 0.17, "#FFD14F");
+  }
+
+  function finRocketBase(ctx, r, art, time, heat)
+  {
+    let exhaust;
+
+    ctx.scale(r, r);
+    ctx.rotate(-28 * Math.PI / 180);
+    exhaust = 0.16 + 0.32 * heatPulse(time, heat, 1);
+    fillPolygon(ctx, [[-0.19, 0.29], [0, 0.32 + exhaust], [0.19, 0.29]], "#FF982E");
+    fillPolygon(ctx, [[-0.06, 0.30], [0, 0.32 + exhaust * 0.72], [0.06, 0.30]], WARM_WHITE);
+    fillPolygon(ctx, [[-0.17, -0.11], [-0.58, 0.52], [-0.14, 0.29]], "#F24452");
+    fillPolygon(ctx, [[0.17, -0.11], [0.58, 0.52], [0.14, 0.29]], "#F24452");
+    ctx.beginPath();
+    ctx.moveTo(0, -0.78);
+    ctx.quadraticCurveTo(0.34, -0.41, 0.23, 0.32);
+    ctx.lineTo(-0.23, 0.32);
+    ctx.quadraticCurveTo(-0.34, -0.41, 0, -0.78);
+    ctx.fillStyle = WARM_WHITE;
+    ctx.fill();
+    fillCircle(ctx, 0, -0.24, 0.16, art.outline);
+  }
+
+  function cometTailBase(ctx, r, art, time, heat)
+  {
+    let whip;
+
+    ctx.scale(r, r);
+    whip = 0.22 * heatPulse(time, heat, 1 / 1.5);
+    fillPolygon(ctx, [[-0.61, 0.16], [0.32, -0.66], [-0.26, 0.41]], "#8CF2F5");
+    fillPolygon(ctx, [[-0.45, 0.22], [0.72 + whip, -0.33], [-0.19, 0.51]], "#8CF2F5");
+    fillCircle(ctx, -0.34, 0.26, 0.31, WARM_WHITE);
+  }
+
+  function spaceHelmetBase(ctx, r, art, time, heat)
+  {
+    let lift;
+
+    ctx.scale(r, r);
+    lift = 0.24 * heatPulse(time, heat, 1);
+    fillCircle(ctx, 0, 0, 0.77, WARM_WHITE);
+    ctx.clip();
+    ctx.beginPath();
+    ctx.roundRect(-0.60, -0.38, 1.20, 0.70, 0.24);
+    ctx.fillStyle = "#F0AC6B";
+    ctx.fill();
+    drawCapsule(ctx, -0.21, 0.09, -0.21, 0.20, 0.15, WARM_WHITE);
+    drawCapsule(ctx, 0.21, 0.09, 0.21, 0.20, 0.15, WARM_WHITE);
+    ctx.beginPath();
+    ctx.roundRect(-0.60, -0.57 - lift, 1.20, 0.70, 0.24);
+    ctx.fillStyle = "#272950";
+    ctx.fill();
+  }
+
+  function saucerBeamBase(ctx, r, art, time, heat)
+  {
+    let foot;
+
+    ctx.scale(r, r);
+    foot = 0.30 + 0.23 * heatPulse(time, heat, 1);
+    fillPolygon(ctx, [[0, 0.04], [foot, 0.69], [-foot, 0.69]], "#FFE264");
+    ctx.beginPath();
+    ctx.arc(0, -0.04, 0.35, Math.PI, TAU);
+    ctx.fillStyle = "#86F4DF";
+    ctx.fill();
+    fillOval(ctx, 0, 0.04, 0.775, 0.17, "#FF9D51");
+  }
+
+  function jellyBellBase(ctx, r, art, time, heat)
+  {
+    let hem;
+    let dome_control;
+    let swing;
+    let root;
+    let i;
+
+    ctx.scale(r, r);
+    hem = 0.03 - 0.18 * heatPulse(time, heat, 0.85);
+    swing = 0.16 * heat * Math.sin(TAU * time / 0.85);
+    ctx.strokeStyle = "#FC9BD1";
+    ctx.lineWidth = 0.17;
+    ctx.lineCap = "round";
+    for (i = -1; i <= 1; i += 1)
+    {
+      root = 0.38 * i;
+      ctx.beginPath();
+      ctx.moveTo(root, hem);
+      ctx.bezierCurveTo(root - 0.14, hem + 0.25, root + 0.17, hem + 0.40, root + swing, hem + 0.64);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(-0.70, hem);
+    dome_control = (-0.65 - hem * 0.25) / 0.75;
+    ctx.bezierCurveTo(-0.70, dome_control, 0.70, dome_control, 0.70, hem);
+    ctx.fillStyle = "#FF69AD";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-0.70, hem - 0.07);
+    ctx.lineTo(0.70, hem - 0.07);
+    for (i = 0; i < 3; i += 1)
+    {
+      root = 0.70 - i * 1.40 / 3;
+      ctx.quadraticCurveTo(root - 0.23, hem + 0.22, root - 1.40 / 3, hem - 0.07);
+    }
+    ctx.fillStyle = WARM_WHITE;
+    ctx.fill();
+  }
+
+  function turtleShellBase(ctx, r, art, time, heat)
+  {
+    let size;
+    let corners;
+    let angle;
+    let i;
+
+    ctx.scale(r, r);
+    size = 0.37 + 0.11 * heatPulse(time, heat, 1);
+    corners = [];
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 0.735, 0.81, 0, 0, TAU);
+    ctx.strokeStyle = art.outline;
+    ctx.lineWidth = 0.12;
+    ctx.stroke();
+    ctx.clip();
+    for (i = 0; i < 6; i += 1)
+    {
+      angle = -Math.PI / 2 + TAU * i / 6;
+      corners.push([size * Math.cos(angle), size * Math.sin(angle)]);
+      drawCapsule(ctx, corners[i][0], corners[i][1], Math.cos(angle), Math.sin(angle), 0.12, art.outline);
+    }
+    fillPolygon(ctx, corners, "#F8D860");
+    ctx.stroke();
+  }
+
+  function clownFinBase(ctx, r, art, time, heat)
+  {
+    ctx.scale(r, r);
+    ctx.beginPath();
+    ctx.moveTo(-0.42, -0.84);
+    ctx.quadraticCurveTo(0.08, 0, -0.10, 0.84);
+    ctx.lineWidth = 0.56;
+    ctx.strokeStyle = art.outline;
+    ctx.stroke();
+    ctx.lineWidth = 0.40;
+    ctx.strokeStyle = WARM_WHITE;
+    ctx.stroke();
+    fillCircle(ctx, 0.47, -0.25, 0.16, art.outline);
+    ctx.translate(0.05, 0.08);
+    ctx.rotate(32 * Math.PI / 180 * heatPulse(time, heat, 1));
+    fillPolygon(ctx, [[0, 0], [-0.53, -0.26], [-0.47, 0.26]], "#D84729");
+  }
+
+  function mantaWingBase(ctx, r, art, time, heat)
+  {
+    let tip;
+
+    ctx.scale(r, r);
+    tip = -0.27 + 0.30 * heatPulse(time, heat, 1.25);
+    ctx.fillStyle = "#3C3B88";
+    ctx.beginPath();
+    ctx.moveTo(-0.07, 0.26);
+    ctx.bezierCurveTo(-0.03, 0.63, 0.13, 0.72, 0.27, 0.76);
+    ctx.quadraticCurveTo(0.09, 0.54, 0.07, 0.26);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-0.81, tip);
+    ctx.quadraticCurveTo(-0.25, -0.37, -0.13, -0.46);
+    ctx.quadraticCurveTo(0, -0.53, 0.13, -0.46);
+    ctx.quadraticCurveTo(0.25, -0.37, 0.81, tip);
+    ctx.quadraticCurveTo(0.59, 0.04, 0, 0.32);
+    ctx.quadraticCurveTo(-0.59, 0.04, -0.81, tip);
+    ctx.fill();
+  }
+
+  function seaStarBase(ctx, r, art, time, heat)
+  {
+    let i;
+    let angle;
+    let reach;
+
+    ctx.scale(r, r);
+    ctx.beginPath();
+    for (i = 0; i < 5; i += 1)
+    {
+      angle = TAU * i / 5;
+      reach = 0.76 + 0.12 * heatPulse(time - i / 5, heat, 1);
+      ctx.save();
+      ctx.rotate(angle);
+      if (i === 0)
+        ctx.moveTo(-0.20, -0.275);
+      ctx.lineTo(-0.10, -reach + 0.10);
+      ctx.quadraticCurveTo(0, -reach - 0.10, 0.10, -reach + 0.10);
+      ctx.lineTo(0.20, -0.275);
+      ctx.restore();
+    }
+    ctx.closePath();
+    ctx.fillStyle = "#FE7750";
+    ctx.fill();
+    fillCircle(ctx, 0, 0, 0.16, "#A74936");
+  }
+
+
   const PAINTERS = {
+    ringPlanet: { base: ringPlanetBase },
+    finRocket: { base: finRocketBase },
+    cometTail: { base: cometTailBase },
+    spaceHelmet: { base: spaceHelmetBase },
+    saucerBeam: { base: saucerBeamBase },
+    jellyBell: { base: jellyBellBase },
+    turtleShell: { base: turtleShellBase },
+    clownFin: { base: clownFinBase },
+    mantaWing: { base: mantaWingBase },
+    seaStar: { base: seaStarBase },
     classic: { base: classicBase }, inverted: { base: invertedBase }, watermelon: { base: watermelonBase },
     magma: { base: magmaBase, glow: magmaGlow }, toxic: { base: toxicBase, glow: toxicGlow },
     bloodMoon: { base: bloodMoonBase }, zebra: { base: zebraBase }, earth: { base: earthBase },

@@ -77,6 +77,7 @@
   const shopDialogOverlay = document.getElementById("shopDialogOverlay");
   const shopDialogPreview = document.getElementById("shopDialogPreview");
   const shopDialogTitle = document.getElementById("shopDialogTitle");
+  const shopDialogDescription = document.getElementById("shopDialogDescription");
   const shopDialogText = document.getElementById("shopDialogText");
   const shopDialogDetail = document.getElementById("shopDialogDetail");
   const shopDialogProgress = document.getElementById("shopDialogProgress");
@@ -351,7 +352,17 @@
       cyberpunk: 150,
       bloodMoon: 175,
       zebra: 200,
-      sun: 150
+      sun: 150,
+      ringPlanet: 200,
+      finRocket: 150,
+      cometTail: 100,
+      spaceHelmet: 175,
+      saucerBeam: 125,
+      jellyBell: 200,
+      turtleShell: 150,
+      clownFin: 125,
+      mantaWing: 175,
+      seaStar: 100
     }),
     theme: Object.freeze({
       gym: 0,
@@ -386,7 +397,17 @@
     "gold",
     "ghost",
     "matrix",
-    "sun"
+    "sun",
+    "ringPlanet",
+    "finRocket",
+    "cometTail",
+    "spaceHelmet",
+    "saucerBeam",
+    "jellyBell",
+    "turtleShell",
+    "clownFin",
+    "mantaWing",
+    "seaStar"
   ]);
   const THEME_DISPLAY_ORDER = Object.freeze([
     "gym",
@@ -605,6 +626,32 @@
       trailColors: ["#ff5fd2", "#fff0ff", "#6a3cff"],
       gravityModifier: -40,
       shrinkRate: 8
+    },
+    launchWake: {
+      perfectStyle: "starBurst",
+      perfectFlameShape: "energy",
+      perfectFlameColors: ["#FFF4B0", "#FF8758", "#5641A7"],
+      trailColors: ["#FF8758", "#AB8FFF", "#FFE483"],
+      perfectFlameIntensity: 1.02,
+      perfectFlameSize: 21,
+      perfectFlameLifetime: 0.32,
+      gravityModifier: -65,
+      shrinkRate: 12,
+      trailInterval: 0.047,
+      comboThreshold: 3
+    },
+    reefSurge: {
+      perfectStyle: "splash",
+      perfectFlameShape: "splash",
+      perfectFlameColors: ["#E4FFF3", "#36DCC3", "#2957A0"],
+      trailColors: ["#53EECE", "#497CC9", "#FF8972"],
+      perfectFlameIntensity: .95,
+      perfectFlameSize: 20,
+      perfectFlameLifetime: 0.33,
+      gravityModifier: 110,
+      shrinkRate: 11,
+      trailInterval: 0.049,
+      comboThreshold: 3
     }
   };
   const BALL_SOUND_FAMILIES = {
@@ -1061,6 +1108,136 @@
         seam: "transparent",
         outline: "#cc3300"
       }
+    },
+    ringPlanet: {
+      id: "ringPlanet",
+      sound: { family: "cosmic", pitch: 0.72, tone: -0.72 },
+      nameKey: "ringPlanetBall",
+      descriptionKey: "ringPlanetDescription",
+      effectPreset: "launchWake",
+      assetPath: "",
+      art: {
+        id: "ringPlanet", body: "#38296C", shadow: "#211945", rim: "#CABDFF",
+        outline: "#19162F", outlineWidth: 0.17, highlightAlpha: 0.18, darkBody: true
+      },
+      colors: { light: "#CABDFF", mid: "#38296C", dark: "#211945", seam: "#19162F", outline: "#19162F" }
+    },
+    finRocket: {
+      id: "finRocket",
+      sound: { family: "metal", pitch: 1.08, tone: 0.65 },
+      nameKey: "finRocketBall",
+      descriptionKey: "finRocketDescription",
+      effectPreset: "launchWake",
+      assetPath: "",
+      art: {
+        id: "finRocket", body: "#64E4E2", shadow: "#267EAC", rim: "#C7FFF1",
+        outline: "#173349", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#C7FFF1", mid: "#64E4E2", dark: "#267EAC", seam: "#173349", outline: "#173349" }
+    },
+    cometTail: {
+      id: "cometTail",
+      sound: { family: "cosmic", pitch: 1.09, tone: 0.78 },
+      nameKey: "cometTailBall",
+      descriptionKey: "cometTailDescription",
+      effectPreset: "launchWake",
+      assetPath: "",
+      art: {
+        id: "cometTail", body: "#7054BB", shadow: "#423277", rim: "#D8C8FF",
+        outline: "#282044", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#D8C8FF", mid: "#7054BB", dark: "#423277", seam: "#282044", outline: "#282044" }
+    },
+    spaceHelmet: {
+      id: "spaceHelmet",
+      sound: { family: "glass", pitch: 0.77, tone: -0.70 },
+      nameKey: "spaceHelmetBall",
+      descriptionKey: "spaceHelmetDescription",
+      effectPreset: "launchWake",
+      assetPath: "",
+      art: {
+        id: "spaceHelmet", body: "#FF725A", shadow: "#AD394A", rim: "#FFCF90",
+        outline: "#412638", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#FFCF90", mid: "#FF725A", dark: "#AD394A", seam: "#412638", outline: "#412638" }
+    },
+    saucerBeam: {
+      id: "saucerBeam",
+      sound: { family: "electric", pitch: 0.95, tone: 0.95 },
+      nameKey: "saucerBeamBall",
+      descriptionKey: "saucerBeamDescription",
+      effectPreset: "launchWake",
+      assetPath: "",
+      art: {
+        id: "saucerBeam", body: "#58469B", shadow: "#342C68", rim: "#DCC4FF",
+        outline: "#201B39", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#DCC4FF", mid: "#58469B", dark: "#342C68", seam: "#201B39", outline: "#201B39" }
+    },
+    jellyBell: {
+      id: "jellyBell",
+      sound: { family: "jelly", pitch: 1.05, tone: 0.85 },
+      nameKey: "jellyBellBall",
+      descriptionKey: "jellyBellDescription",
+      effectPreset: "reefSurge",
+      assetPath: "",
+      art: {
+        id: "jellyBell", body: "#264876", shadow: "#183455", rim: "#BBF4FF",
+        outline: "#142536", outlineWidth: 0.17, highlightAlpha: 0.18, darkBody: true
+      },
+      colors: { light: "#BBF4FF", mid: "#264876", dark: "#183455", seam: "#142536", outline: "#142536" }
+    },
+    turtleShell: {
+      id: "turtleShell",
+      sound: { family: "wood", pitch: 0.73, tone: -0.85 },
+      nameKey: "turtleShellBall",
+      descriptionKey: "turtleShellDescription",
+      effectPreset: "reefSurge",
+      assetPath: "",
+      art: {
+        id: "turtleShell", body: "#56BD78", shadow: "#277751", rim: "#D4F58E",
+        outline: "#173E38", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#D4F58E", mid: "#56BD78", dark: "#277751", seam: "#173E38", outline: "#173E38" }
+    },
+    clownFin: {
+      id: "clownFin",
+      sound: { family: "rubber", pitch: 1.14, tone: -0.75 },
+      nameKey: "clownFinBall",
+      descriptionKey: "clownFinDescription",
+      effectPreset: "reefSurge",
+      assetPath: "",
+      art: {
+        id: "clownFin", body: "#FF812F", shadow: "#BE452A", rim: "#FFDC7E",
+        outline: "#412827", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#FFDC7E", mid: "#FF812F", dark: "#BE452A", seam: "#412827", outline: "#412827" }
+    },
+    mantaWing: {
+      id: "mantaWing",
+      sound: { family: "rubber", pitch: 0.71, tone: 0.45 },
+      nameKey: "mantaWingBall",
+      descriptionKey: "mantaWingDescription",
+      effectPreset: "reefSurge",
+      assetPath: "",
+      art: {
+        id: "mantaWing", body: "#60EBD5", shadow: "#258CA0", rim: "#C4FFEA",
+        outline: "#144452", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#C4FFEA", mid: "#60EBD5", dark: "#258CA0", seam: "#144452", outline: "#144452" }
+    },
+    seaStar: {
+      id: "seaStar",
+      sound: { family: "stone", pitch: 1.33, tone: -0.72 },
+      nameKey: "seaStarBall",
+      descriptionKey: "seaStarDescription",
+      effectPreset: "reefSurge",
+      assetPath: "",
+      art: {
+        id: "seaStar", body: "#46C8BA", shadow: "#287884", rim: "#C4F9BA",
+        outline: "#163D4C", outlineWidth: 0.17, highlightAlpha: 0.18
+      },
+      colors: { light: "#C4F9BA", mid: "#46C8BA", dark: "#287884", seam: "#163D4C", outline: "#163D4C" }
     },
     // Challenge balls: never sold, unlocked only through BALL_CHALLENGES.
     crystal: {
@@ -1569,6 +1746,8 @@
     Object.freeze({ id: "daily_login_30", groupKey: "achievementGroupDaily", nameKey: "achievementDaily30Name", descriptionKey: "achievementDaily30Description", tier: "gold", metric: "dailyStreak", target: 30, reward: 125 }),
     Object.freeze({ id: "ball_collection_5", groupKey: "achievementGroupCollection", nameKey: "achievementBall5Name", descriptionKey: "achievementBall5Description", tier: "bronze", metric: "ballCollection", target: 5, reward: 25 }),
     Object.freeze({ id: "ball_collection_10", groupKey: "achievementGroupCollection", nameKey: "achievementBall10Name", descriptionKey: "achievementBall10Description", tier: "silver", metric: "ballCollection", target: 10, reward: 60 }),
+    Object.freeze({ id: "ball_collection_20", groupKey: "achievementGroupCollection", nameKey: "achievementBall20Name", descriptionKey: "achievementBall20Description", tier: "silver", metric: "ballCollection", target: 20, reward: 75 }),
+    Object.freeze({ id: "ball_collection_30", groupKey: "achievementGroupCollection", nameKey: "achievementBall30Name", descriptionKey: "achievementBall30Description", tier: "silver", metric: "ballCollection", target: 30, reward: 100 }),
     Object.freeze({ id: "ball_collection_all", groupKey: "achievementGroupCollection", nameKey: "achievementBallAllName", descriptionKey: "achievementBallAllDescription", tier: "gold", metric: "shopBallCollection", target: BALL_SKIN_DISPLAY_ORDER.length, reward: 125 }),
     Object.freeze({ id: "double_bounce_basket", groupKey: "achievementGroupSpecial", nameKey: "achievementDoubleBounceName", descriptionKey: "achievementDoubleBounceDescription", tier: "special", metric: "unlocked", target: 1, reward: 50 }),
     Object.freeze({ id: "theme_collection_all", groupKey: "achievementGroupSpecial", nameKey: "achievementThemeAllName", descriptionKey: "achievementThemeAllDescription", tier: "special", metric: "themeCollection", target: Object.keys(THEMES).length, reward: 100 }),
@@ -1701,6 +1880,10 @@
       achievementBall5Description: "En az 5 top görünümüne sahip ol.",
       achievementBall10Name: "Top Bende",
       achievementBall10Description: "En az 10 top görünümüne sahip ol.",
+      achievementBall20Name: "İkinci Raf",
+      achievementBall20Description: "En az 20 top görünümüne sahip ol.",
+      achievementBall30Name: "Top Dolabı",
+      achievementBall30Description: "En az 30 top görünümüne sahip ol.",
       achievementBallAllName: "Tam Kadro",
       achievementBallAllDescription: "Mağazadaki bütün toplara sahip ol.",
       achievementDoubleBounceName: "Çifte Sek",
@@ -1731,6 +1914,26 @@
       themeNeon: "Atari",
       themeRooftop: "Gökdelen",
       themeMinimal: "Defter",
+      ringPlanetBall: "Halkalı",
+      ringPlanetDescription: "Mor gezegenin halkası bir öne bir arkaya yatar.",
+      finRocketBall: "Roket",
+      finRocketDescription: "Kırmızı kanatların arasından turuncu alev uzanır.",
+      cometTailBall: "Çift Kuyruk",
+      cometTailDescription: "Buz mavisi başının ardında iki iz kalır.",
+      spaceHelmetBall: "Astronot",
+      spaceHelmetDescription: "Vizörün altından iki göz bakıyor.",
+      saucerBeamBall: "Uçan Daire",
+      saucerBeamDescription: "Tabaktan sarı bir ışık konisi açılır.",
+      jellyBellBall: "Denizanası",
+      jellyBellDescription: "Çanı kasılınca üç kolu peşinden kıvrılır.",
+      turtleShellBall: "Kaplumbağa",
+      turtleShellDescription: "Koyu yeşil kabuğun ortasında altın bir pul var.",
+      clownFinBall: "Palyaço",
+      clownFinDescription: "Beyaz kuşağını turuncu yüzgeciyle selamlar.",
+      mantaWingBall: "Vatoz",
+      mantaWingDescription: "Kanat uçları birlikte suya dalar.",
+      seaStarBall: "Denizyıldızı",
+      seaStarDescription: "Beş mercan rengi kolunu suya açar.",
       classicBall: "Klasik Turuncu",
       invertedBall: "Karanlık Ters",
       neonBall: "Siber Neon",
@@ -1927,6 +2130,10 @@
       achievementBall5Description: "Own at least 5 ball styles.",
       achievementBall10Name: "Ballin’",
       achievementBall10Description: "Own at least 10 ball styles.",
+      achievementBall20Name: "Second Shelf",
+      achievementBall20Description: "Own at least 20 ball styles.",
+      achievementBall30Name: "Ball Cabinet",
+      achievementBall30Description: "Own at least 30 ball styles.",
       achievementBallAllName: "Full Rack",
       achievementBallAllDescription: "Own every ball in the shop.",
       achievementDoubleBounceName: "Double Bank",
@@ -1957,6 +2164,26 @@
       themeNeon: "Arcade",
       themeRooftop: "Skyline",
       themeMinimal: "Notebook",
+      ringPlanetBall: "Ring Planet",
+      ringPlanetDescription: "A golden ring tips around a purple planet.",
+      finRocketBall: "Rocket",
+      finRocketDescription: "An orange flame shoots out between red fins.",
+      cometTailBall: "Comet",
+      cometTailDescription: "Two tails stream from an icy blue head.",
+      spaceHelmetBall: "Astronaut",
+      spaceHelmetDescription: "Two eyes peek out from under the visor.",
+      saucerBeamBall: "Saucer",
+      saucerBeamDescription: "A saucer spreads a cone of yellow light.",
+      jellyBellBall: "Jellyfish",
+      jellyBellDescription: "Three arms trail a pulsing jelly bell.",
+      turtleShellBall: "Turtle",
+      turtleShellDescription: "A golden plate sits at the heart of the shell.",
+      clownFinBall: "Clownfish",
+      clownFinDescription: "An orange fin waves across a white sash.",
+      mantaWingBall: "Manta Ray",
+      mantaWingDescription: "Two wingtips dip into the blue together.",
+      seaStarBall: "Sea Star",
+      seaStarDescription: "Five coral arms stretch into the water.",
       classicBall: "Classic Orange",
       invertedBall: "Dark Inverted",
       neonBall: "Neon",
@@ -8932,6 +9159,8 @@
     const name = document.createElement("strong");
     const description = document.createElement("small");
     name.textContent = t(skin.nameKey);
+    if (skin.descriptionKey === skin.id + "Description")
+      name.className = "shopBallName";
     if (isOwned && achievementState.newBallIds.includes(skin.id)) {
       const badge = document.createElement("span");
       badge.className = "newBadge";
@@ -9057,6 +9286,8 @@
       paintThemePreviews(shopDialogPreview);
     }
     shopDialogTitle.textContent = options.title;
+    shopDialogDescription.textContent = options.description || "";
+    shopDialogDescription.hidden = !options.description;
     shopDialogText.textContent = options.text;
     shopDialogDetail.textContent = options.detail || "";
     shopDialogDetail.hidden = !options.detail;
@@ -9158,6 +9389,7 @@
     openShopDialog({
       ballSkin: skin,
       title: t(skin.nameKey),
+      description: skin.descriptionKey === "selectSkin" ? "" : t(skin.descriptionKey),
       ...formatPurchaseCopy(price),
       confirmLabel: t("buy"),
       onConfirm: () => buyBallSkin(skinId),

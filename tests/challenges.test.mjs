@@ -207,3 +207,100 @@ test('bought shop balls and unknown ids are never marked new', () => {
   const normalized = JSON.parse(game.evaluate('JSON.stringify(normalizeAchievementState({ newBallIds: ["zebra", "galaxy", "nope", 3, "crystal"] }).newBallIds)'));
   assert.deepEqual(normalized, ['crystal', 'galaxy'], 'challenge ids only, in shop order');
 });
+
+async function bootCollectionSave(storage)
+{
+  let game;
+
+  // Let any writes queued by the previous session finish before a reload.
+  await new Promise((resolve) => setImmediate(resolve));
+  game = loadGame({ storage });
+  game.evaluate('ensureAudio = () => {}; playGameSound = () => {}; bootGame()');
+  return (game);
+}
+
+test('existing ownership qualifies for both shelf medals at the exact threshold and pays once', async () =>
+{
+  let save;
+  let game;
+  let storage;
+  let ids;
+  let medal;
+  let reward;
+
+  save = JSON.parse(loadGame().evaluate('JSON.stringify(makeSaveObject())'));
+  ids = JSON.parse(loadGame().evaluate('JSON.stringify([...CHALLENGE_SKIN_ORDER, ...BALL_SKIN_DISPLAY_ORDER])'));
+  for (const target of [20, 30])
+  {
+    medal = 'ball_collection_' + target;
+    reward = target === 20 ? 75 : 100;
+    for (const count of [target - 1, target])
+    {
+      save.ownedBallSkins = ids.slice(0, count);
+      storage = new Map([['hoop-flick-save-v4', JSON.stringify(save)]]);
+      game = await bootCollectionSave(storage);
+      assert.equal(game.evaluate(`achievementState.unlockedIds.includes("${medal}")`), count === target);
+      assert.equal(game.evaluate(`claimAchievementReward("${medal}")`), count === target);
+      if (count === target)
+      {
+        game = await bootCollectionSave(storage);
+        assert.equal(game.evaluate(`achievementState.claimedIds.includes("${medal}")`), true);
+        assert.equal(game.evaluate(`claimAchievementReward("${medal}")`), false);
+        assert.equal(game.evaluate('coins'), reward);
+      }
+    }
+  }
+});
+
+test('Full Rack from the original fourteen-ball shop preserves pending and paid claims', async () =>
+{
+  let save;
+  let storage;
+  let game;
+
+  save = JSON.parse(loadGame().evaluate('JSON.stringify(makeSaveObject())'));
+  save.ownedBallSkins = [
+    'classic', 'inverted', 'watermelon', 'magma', 'toxic', 'bloodMoon', 'zebra',
+    'earth', 'cyberpunk', 'neon', 'gold', 'ghost', 'matrix', 'sun'
+  ];
+  save.achievements.unlockedIds = ['ball_collection_all'];
+  for (const claimed of [false, true])
+  {
+    save.achievements.claimedIds = claimed ? ['ball_collection_all'] : [];
+    save.coins = claimed ? 125 : 0;
+    storage = new Map([['hoop-flick-save-v4', JSON.stringify(save)]]);
+    game = await bootCollectionSave(storage);
+    assert.ok(game.evaluate('ACHIEVEMENT_BY_ID.ball_collection_all.target') > 14);
+    assert.equal(game.evaluate('achievementState.unlockedIds.includes("ball_collection_all")'), true);
+    assert.equal(game.evaluate('achievementState.claimedIds.includes("ball_collection_all")'), claimed);
+    assert.equal(game.evaluate('claimAchievementReward("ball_collection_all")'), !claimed);
+    game = await bootCollectionSave(storage);
+    assert.equal(game.evaluate('claimAchievementReward("ball_collection_all")'), false);
+    assert.equal(game.evaluate('coins'), 125);
+  }
+});
+
+test('Comet and Jellyfish purchases persist and ignite on the third swish', async () =>
+{
+  let game;
+  let storage;
+
+  storage = new Map();
+  game = await bootCollectionSave(storage);
+  game.evaluate('coins = 300; lesson.active = false');
+  for (const id of ['cometTail', 'jellyBell'])
+  {
+    game.evaluate(`selectBallSkin("${id}")`);
+    assert.equal(game.evaluate('shopDialog.ballSkin.id'), id);
+    game.evaluate('confirmShopDialog()');
+    game = await bootCollectionSave(storage);
+    assert.equal(game.evaluate('getSelectedBallSkin().art.id'), id);
+    assert.equal(owned(game, id), true);
+    game.evaluate('resetGame(true); lesson.active = false');
+    for (let shot = 1; shot <= 3; shot += 1)
+    {
+      game.evaluate('ball.touchedHoop = false; ball.touchedWall = false; scoreTargetHoop(getHoopById(targetHoopId))');
+      assert.equal(game.evaluate('runIgnitions'), Number(shot === 3));
+    }
+  }
+});

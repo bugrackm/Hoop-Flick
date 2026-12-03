@@ -1143,6 +1143,10 @@ body.dark-mode .themeOption[aria-selected="true"] {
   justify-self: center;
 }
 
+.shopBallName {
+  overflow-wrap: anywhere;
+}
+
 .tileOption .optionCopy strong {
   display: -webkit-box;
   min-height: 2.24em;
