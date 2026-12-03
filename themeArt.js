@@ -8,7 +8,7 @@
   const FAR_TILE_H = 760;
   const WALL_TILE_H = 360;
 
-  const { palette, COURT_SCENES, paintCourtMotif } = global.HoopFlickShared;
+  const { palette, COURT_SCENES, paintCourtMotif, roundRectPath } = global.HoopFlickShared;
 
   const PALETTES = Object.freeze({
     ...COURT_SCENES,
@@ -192,7 +192,7 @@
     ctx.globalAlpha *= 0.82;
     ctx.fillStyle = art.accent;
     ctx.beginPath();
-    ctx.roundRect(49, 203, 54, 46, 8);
+    roundRectPath(ctx, 49, 203, 54, 46, 8);
     ctx.fill();
     fillRect(ctx, art.wallLight, 59, 212, 34, 16);
     fillRect(ctx, art.wallShade, 56, 230, 40, 5);
@@ -409,11 +409,11 @@
     {
       ctx.fillStyle = art.wall;
       ctx.beginPath();
-      ctx.roundRect(left, y + 2, width, 56, [8, 8, 0, 0]);
+      roundRectPath(ctx, left, y + 2, width, 56, [8, 8, 0, 0]);
       ctx.fill();
       ctx.fillStyle = art.wallLight;
       ctx.beginPath();
-      ctx.roundRect(left, y + 2, width, 7, [8, 8, 0, 0]);
+      roundRectPath(ctx, left, y + 2, width, 7, [8, 8, 0, 0]);
       ctx.fill();
     }
   }

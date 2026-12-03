@@ -89,6 +89,23 @@
     ctx.fill();
   }
 
+  // Native ctx.roundRect is missing before Safari 16, so paths use arcTo.
+  function roundRectPath(ctx, x, y, w, h, radii)
+  {
+    let corners;
+
+    if (Array.isArray(radii))
+      corners = radii;
+    else
+      corners = [radii, radii, radii, radii];
+    ctx.moveTo(x + corners[0], y);
+    ctx.arcTo(x + w, y, x + w, y + h, corners[1]);
+    ctx.arcTo(x + w, y + h, x, y + h, corners[2]);
+    ctx.arcTo(x, y + h, x, y, corners[3]);
+    ctx.arcTo(x, y, x + w, y, corners[0]);
+    ctx.closePath();
+  }
+
   function paintSugarTab(ctx, color, x, y, angle)
   {
     ctx.save();
@@ -96,7 +113,7 @@
     ctx.translate(x, y);
     ctx.rotate(angle);
     ctx.beginPath();
-    ctx.roundRect(-6, -2, 12, 4, 2);
+    roundRectPath(ctx, -6, -2, 12, 4, 2);
     ctx.fill();
     ctx.restore();
   }
@@ -175,5 +192,5 @@
   }
 
   global.HoopFlickShared = Object.freeze({ WORLD_W, WALL_INSET, SHOT_CLOCK_SCORE, CONTACT_IMPACT_SPEED, parseHex, mixColor,
-    palette, COURT_SCENES, paintCourtMotif });
+    palette, COURT_SCENES, paintCourtMotif, roundRectPath });
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -8,6 +8,7 @@
   }
 
   const mixColor = global.HoopFlickShared.mixColor;
+  const roundRectPath = global.HoopFlickShared.roundRectPath;
 
   function circlePath(ctx, x, y, radius) {
     ctx.beginPath();
@@ -730,13 +731,13 @@
     fillCircle(ctx, 0, 0, 0.77, WARM_WHITE);
     ctx.clip();
     ctx.beginPath();
-    ctx.roundRect(-0.60, -0.38, 1.20, 0.70, 0.24);
+    roundRectPath(ctx, -0.60, -0.38, 1.20, 0.70, 0.24);
     ctx.fillStyle = "#F0AC6B";
     ctx.fill();
     drawCapsule(ctx, -0.21, 0.13, -0.21, 0.21, 0.15, WARM_WHITE);
     drawCapsule(ctx, 0.21, 0.13, 0.21, 0.21, 0.15, WARM_WHITE);
     ctx.beginPath();
-    ctx.roundRect(-0.60, -0.66 - lift, 1.20, 0.70, 0.24);
+    roundRectPath(ctx, -0.60, -0.66 - lift, 1.20, 0.70, 0.24);
     ctx.fillStyle = "#272950";
     ctx.fill();
   }
@@ -988,7 +989,7 @@
     stretch = 0.22 * heat * Math.min(1, cycle * 2);
     ctx.fillStyle = "#ECA961";
     ctx.beginPath();
-    ctx.roundRect(-0.11, 0.30, 0.22, 0.54, 0.11);
+    roundRectPath(ctx, -0.11, 0.30, 0.22, 0.54, 0.11);
     ctx.fill();
     if (heat > 0 && cycle >= 0.5 && cycle < 0.85)
     {
@@ -1001,7 +1002,7 @@
     drawTeardrop(ctx, -0.25, 0.42 + stretch * 0.5, 0.18 + stretch, 0.16, 0, "#FFD849");
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(-0.435, -0.74, 0.87, 1.14, [0.40, 0.40, 0.16, 0.16]);
+    roundRectPath(ctx, -0.435, -0.74, 0.87, 1.14, [0.40, 0.40, 0.16, 0.16]);
     ctx.clip();
     ctx.fillStyle = "#FFD849";
     ctx.fillRect(-0.5, -0.8, 1, 1.3);
@@ -1255,7 +1256,7 @@
       base_width = i < 2 ? widths[i + 1] * 0.8 : 0.22;
       fillPolygon(ctx, [[sway[i] - widths[i] / 2, top], [sway[i] + widths[i] / 2, top], [next_x + base_width / 2, bottom], [next_x - base_width / 2, bottom]], "#65449D");
       ctx.beginPath();
-      ctx.roundRect(sway[i] - widths[i] / 2, top, widths[i], 0.14, 0.07);
+      roundRectPath(ctx, sway[i] - widths[i] / 2, top, widths[i], 0.14, 0.07);
       ctx.fillStyle = "#A7EFDF";
       ctx.fill();
     }
